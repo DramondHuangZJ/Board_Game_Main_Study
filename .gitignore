@@ -16,3 +16,5 @@ research/*_extracted.txt
 research/*.jpg
 
 research/qa_legacy/
+node_modules/
+.npm-cache/

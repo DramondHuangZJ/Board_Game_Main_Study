@@ -34,7 +34,7 @@ def report(store,include_tests=False):
     for r in p.itertuples():
         if r.status=='withdrawn': continue
         for game in GAMES:
-            for table,expected in [('trial_responses',3),('comprehension_responses',5)]:
+            for table,expected in [('comprehension_responses',5)]:
                 rows=store.rows(table,include_tests)
                 n=sum(x['participant_id']==r.participant_id and x['game_id']==game for x in rows)
                 if n<expected: missing.append(dict(participant_id=r.participant_id,status=r.status,game_id=game,table=table,missing_items=expected-n))
@@ -44,7 +44,7 @@ def report(store,include_tests=False):
        timing_note='Elapsed time includes external questionnaires and inactive tabs.',
        quiz_by_game=q.groupby('game_id').correct.agg(['count','mean']).reset_index().to_dict('records') if not q.empty else [],
        quiz_by_item=q.groupby(['game_id','item_code']).correct.agg(['count','mean']).reset_index().to_dict('records') if not q.empty else [],
-       missing=missing,paired_diagnostics=[paired_diagnostic(g,x,.10) for x in ['quiz_accuracy','trial_accuracy']],
+       missing=missing,paired_diagnostics=[paired_diagnostic(g,x,.10) for x in ['quiz_accuracy']],
        bounds_note='±0.10 accuracy is a proposed absolute difference bound requiring prerecruitment approval. A non-significant difference never establishes equivalence.',
        external_note='Culture recognition, prior exposure, ratings, background and usability answers are collected externally and are not present in website records. Survey return is participant-reported, not independently verified.')
 

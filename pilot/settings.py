@@ -13,7 +13,7 @@ def collection_blockers(settings):
     missing=[]
     for key in ('PILOT_APPROVALS_CONFIRMED','PILOT_STORAGE_APPROVED'):
         if not truth(settings.get(key,'')): missing.append(key)
-    for key in ('research_contact','institution','ethics_reference','retention_policy','materials_approved','translation_approved','prices_approved','external_screening_approved'):
+    for key in ('research_contact','institution','ethics_reference','retention_policy','materials_approved','translation_approved','prices_approved','external_screening_approved','gameplay_approved'):
         if not STUDY.get(key): missing.append('config/study.json: '+key)
     for key in ('PILOT_SURVEY_URL_1','PILOT_SURVEY_URL_2','PILOT_PUBLIC_URL'):
         value=settings.get(key,'');p=urlsplit(value)

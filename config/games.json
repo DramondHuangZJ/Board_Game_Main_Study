@@ -422,8 +422,8 @@
       }
     ],
     "id": "dragon_castle",
-    "stimulus_version": "stimuli-6-dragon-walkthrough-draft",
-    "rules_version": "rules-1-source-checked",
+    "stimulus_version": "main-stimuli-1-interactive",
+    "rules_version": "encounter-rules-1",
     "access_date": "2026-11-24",
     "price": {
       "en": "CNY 299 · experimental price placeholder",
@@ -1095,8 +1095,8 @@
       }
     ],
     "id": "azul",
-    "stimulus_version": "stimuli-5-bilingual-board-draft",
-    "rules_version": "rules-1-source-checked",
+    "stimulus_version": "main-stimuli-1-interactive",
+    "rules_version": "encounter-rules-1",
     "access_date": "2026-11-24",
     "price": {
       "en": "CNY 299 · experimental price placeholder",

@@ -6,7 +6,7 @@ import threading
 from pathlib import Path
 
 _LOCK = threading.RLock()
-_MODULES = ('content', 'settings', 'storage', 'analysis')
+_MODULES = ('content', 'settings', 'gameplay', 'storage', 'analysis')
 _ROOT = Path(__file__).resolve().parent
 
 

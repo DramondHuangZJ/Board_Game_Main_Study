@@ -6,10 +6,11 @@ import sqlite3
 from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
+from . import gameplay
 from .content import GAMES, APP_VERSION, PROTOCOL_VERSION, pages, score_answers
 
 ORDERS=(('dragon_castle','azul'),('azul','dragon_castle'))
-TABLES=('participants','assignments','page_timings','trial_responses','comprehension_responses','game_sessions','survey_handoffs','events')
+TABLES=('participants','assignments','page_timings','trial_responses','comprehension_responses','game_sessions','survey_handoffs','events','play_states','play_events')
 
 def now(): return datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
 def seconds(start,end=None): return max(0,(datetime.fromisoformat((end or now()).replace('Z','+00:00'))-datetime.fromisoformat(start.replace('Z','+00:00'))).total_seconds())
@@ -63,7 +64,17 @@ class Store:
             ''')
             if 'questionnaire_version' not in {r[1] for r in db.execute('PRAGMA table_info(survey_handoffs)')}:
                 db.execute("ALTER TABLE survey_handoffs ADD COLUMN questionnaire_version TEXT NOT NULL DEFAULT 'external-unconfigured'")
-            db.execute('PRAGMA user_version=1')
+            db.executescript('''
+            CREATE TABLE IF NOT EXISTS play_states(
+             participant_id TEXT REFERENCES participants(participant_id),game_id TEXT,
+             revision INTEGER NOT NULL,state_json TEXT NOT NULL,updated_at TEXT NOT NULL,
+             PRIMARY KEY(participant_id,game_id));
+            CREATE TABLE IF NOT EXISTS play_events(
+             participant_id TEXT REFERENCES participants(participant_id),game_id TEXT,
+             revision INTEGER NOT NULL,action_json TEXT NOT NULL,state_hash TEXT NOT NULL,recorded_at TEXT NOT NULL,
+             PRIMARY KEY(participant_id,game_id,revision));
+            ''')
+            db.execute('PRAGMA user_version=2')
     @contextmanager
     def connect(self):
         db=sqlite3.connect(self.path,timeout=30,isolation_level=None); db.row_factory=sqlite3.Row
@@ -101,6 +112,25 @@ class Store:
             row=db.execute('SELECT participant_id FROM participants WHERE resume_hash=?',(digest(token),)).fetchone()
             return self.participant(row[0]) if row else None
     def stage(self,p): return pages((p['first_game'],p['second_game']))[p['page_index']]
+    def play_state(self,pid,game):
+        with self.transaction() as db:
+            row=db.execute('SELECT state_json FROM play_states WHERE participant_id=? AND game_id=?',(pid,game)).fetchone()
+            if row:return json.loads(row[0])
+            if not db.execute('SELECT 1 FROM game_sessions WHERE participant_id=? AND game_id=?',(pid,game)).fetchone():raise ValueError('Unknown game assignment')
+            seed=int(digest(pid+game)[:12],16)
+            state=gameplay.new_game(game,seed)
+            db.execute('INSERT INTO play_states VALUES(?,?,?,?,?)',(pid,game,0,json.dumps(state),now()))
+            return state
+    def play_action(self,pid,game,revision,action):
+        with self.transaction() as db:
+            p=db.execute('SELECT p.*,a.first_game,a.second_game FROM participants p JOIN assignments a USING(participant_id) WHERE participant_id=?',(pid,)).fetchone()
+            if not p or p['status']!='in_progress' or self.stage(dict(p))!='play:'+game:raise StaleStep('Not on the active game')
+            row=db.execute('SELECT revision,state_json FROM play_states WHERE participant_id=? AND game_id=?',(pid,game)).fetchone()
+            if not row or row['revision']!=revision:raise StaleStep('Move already processed; refresh the board')
+            state=gameplay.apply(json.loads(row['state_json']),action);encoded=json.dumps(state,sort_keys=True)
+            db.execute('UPDATE play_states SET revision=?,state_json=?,updated_at=? WHERE participant_id=? AND game_id=?',(state['revision'],encoded,now(),pid,game))
+            db.execute('INSERT INTO play_events VALUES(?,?,?,?,?,?)',(pid,game,state['revision'],json.dumps(action),digest(encoded),now()))
+            return state
     def task_answers(self,pid,game,kind):
         table={'trial':'trial_responses','quiz':'comprehension_responses'}[kind]
         with self.connect() as db:
@@ -120,7 +150,10 @@ class Store:
             if p['status']!='in_progress' or stage!=expected: raise StaleStep('This step was already saved. Refresh to continue.')
             if quick_review and not p['is_test']: raise ValueError('Quick review is restricted to test sessions.')
             kind,_,game=stage.partition(':')
-            if kind in ('trial','quiz'):
+            if kind=='play':
+                row=db.execute('SELECT state_json FROM play_states WHERE participant_id=? AND game_id=?',(pid,game)).fetchone()
+                if not row or not (quick_review or gameplay.ready(json.loads(row[0]))):raise ValueError('Finish the encounter before continuing.')
+            elif kind in ('trial','quiz'):
                 task_kind='trials' if kind=='trial' else 'quiz'
                 questions=GAMES[game][task_kind]
                 if quick_review:
@@ -148,7 +181,10 @@ class Store:
                 if not handoff['configured'] and not p['is_test']: raise ValueError('Real sessions require a configured questionnaire.')
                 db.execute('UPDATE survey_handoffs SET returned_at=?,confirmation_method=? WHERE participant_id=? AND game_id=?',(stamp,method,pid,game))
             elif stage=='finish':
-                for table,expected_n in ([] if quick_review else [('trial_responses',6),('comprehension_responses',10)]):
+                if not quick_review:
+                    states=db.execute('SELECT state_json FROM play_states WHERE participant_id=?',(pid,)).fetchall()
+                    if len(states)!=2 or not all(gameplay.ready(json.loads(x[0])) for x in states):raise ValueError('Finish both encounters first.')
+                for table,expected_n in ([] if quick_review else [('comprehension_responses',10)]):
                     if db.execute(f'SELECT COUNT(*) FROM {table} WHERE participant_id=?',(pid,)).fetchone()[0]!=expected_n: raise ValueError('Both games must be completed first.')
                 if db.execute('SELECT COUNT(*) FROM survey_handoffs WHERE participant_id=? AND returned_at IS NOT NULL',(pid,)).fetchone()[0]!=2: raise ValueError('Both handoffs must be completed first.')
                 db.execute("UPDATE participants SET status='completed',completed_at=? WHERE participant_id=?",(stamp,pid))

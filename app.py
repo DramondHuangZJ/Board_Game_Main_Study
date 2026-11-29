@@ -1,4 +1,5 @@
 """Bilingual task website; questionnaires are administered on an external platform."""
+import json
 import hmac
 import os
 from pathlib import Path
@@ -12,15 +13,16 @@ refresh_runtime()
 
 from pilot.content import GAMES,ROOT,APP_VERSION,text,pages,questionnaire_url,reload_materials
 from pilot.storage import Store,StaleStep
+from pilot import gameplay
 from pilot.analysis import report,export_zip,frame
 from pilot.settings import STUDY,collection_blockers,reload_study,truth
 
 reload_materials()
 reload_study()
 
-st.set_page_config(page_title='Main Study | 主实验',page_icon='◈',layout='centered',initial_sidebar_state='collapsed')
+st.set_page_config(page_title='Main Study | 主实验',page_icon='◈',layout='wide',initial_sidebar_state='collapsed')
 
-st.info('MAIN STUDY DEVELOPMENT · Interactive gameplay is being prepared. 主实验开发中：互动游戏正在制作。')
+PLAY_COMPONENT=components.declare_component('interactive_board',path=str(ROOT/'game_component'))
 
 def setting(key,default=''):
     if key in os.environ: return os.environ[key]
@@ -66,6 +68,54 @@ def submit_task(stage,codes):
         return
     advance(stage,answers)
 
+def apply_play(gid,revision,action):
+    try:
+        STORE.play_action(st.session_state.participant_id,gid,revision,action)
+    except (ValueError,StaleStep) as e:
+        explanations={'first_tile':tr('The first tile must be available on the highest floor.','第一块牌必须位于最高层，且至少一条长边空出。'),'matching_tile':tr('The second tile must be available and match exactly.','第二块牌必须可取，且图案完全相同。'),'placement':tr('Choose an empty space or an uncovered face-down tile.','请选择空格或没有神龛的背面牌。'),'placement_count':tr('Choose one destination for each kept tile.','请为每块保留的牌选择一个位置。'),'pattern_line':tr('That pattern line cannot accept this color.','该图案行不能放置此颜色。'),'invalid_shrine':tr('Build only on tiles just consolidated, within your shrine allowance.','只能在本次刚合并的牌上，按允许数量建神龛。')}
+        st.session_state.validation_error=explanations.get(str(e),tr('Move not saved. Check the selection or refresh the board.','操作未保存。请检查选择或刷新棋盘。'))
+
+def render_play(stage,gid,p):
+    state=STORE.play_state(p['participant_id'],gid)
+    st.subheader(tr('Your interactive encounter','您的互动体验'))
+    st.write(tr('Play against a fixed-rule computer opponent. This is a shortened encounter using base-game moves, not a full retail match. Tile artwork uses AI-generated materials with precise interface symbols.','您将与固定规则的电脑对手互动。这是使用基础操作的缩短体验，并非完整零售版对局。牌块采用AI生成材质，叠加精确的界面图案。'))
+    st.caption(tr('Target: at least 6 of your turns. Azul also requires one complete wall-tiling round. You may continue playing after reaching the target.','目标：至少完成您自己的6个回合；Azul还需完成至少一次铺墙结算。达到目标后仍可继续试玩。'))
+    if gid=='dragon_castle':st.caption(tr('This short encounter does not play the countdown/final-round actions or optional Spirit/Dragon powers. Shrine height values are provisional until encounter review.','本简短体验不执行倒计时、最后一轮及可选灵体／龙卡能力；神龛按高度的价值在体验回顾中单列。'))
+    else:st.caption(tr('Your displayed score is the current game score, not necessarily a complete retail-match result.','所示为当前分数，不一定是完整零售版对局的最终结果。'))
+    event=PLAY_COMPONENT(state=state,language=LANG,readonly=REVIEWING or state.get('ended',False),ivory='assets/dragon_tile_texture.png',square='assets/azul_tile_texture.png',key='board:'+gid,default=None)
+    if isinstance(event,dict) and event and not REVIEWING and st.session_state.get('last_board_event')!=event.get('event_id'):
+        st.session_state.last_board_event=event.get('event_id')
+        apply_play(gid,event.get('revision'),event.get('action',{}));st.rerun()
+    if not REVIEWING and not state.get('ended'):
+        with st.expander(tr('Text controls / accessibility','文字操作 / 无障碍')):
+            if gid=='azul':
+                sources=[i for i,x in enumerate(state['factories']+[state['center']]) if x]
+                src=st.selectbox(tr('Source','来源'),sources,format_func=lambda x:tr('Center','中央') if x==5 else tr('Factory ','展示盘 ')+str(x+1),key='az_source')
+                pool=(state['factories']+[state['center']])[src]
+                color=st.selectbox(tr('Color','颜色'),sorted(set(pool)),format_func=lambda c:[tr('Blue','蓝'),tr('Yellow','黄'),tr('Red','红'),tr('Black','黑'),tr('White','白')][c],key='az_color')
+                row=st.selectbox(tr('Pattern line or floor','图案行或地板'),gameplay.azul_rows(state['players'][0],color)+[-1],format_func=lambda x:tr('Floor','地板') if x==-1 else str(x+1),key='az_row')
+                st.button(tr('Confirm move','确认操作'),key='play_submit',on_click=apply_play,args=(gid,state['revision'],dict(source=src,color=color,row=row)))
+            elif state['phase']=='shrines':
+                cells=[i for g in state['groups'] if g['remaining'] for i in g['cells'] if not state['players'][0]['realm'][i][-1]['shrine']]
+                if cells:
+                    cell=st.selectbox(tr('Shrine destination','神龛位置'),cells,key='shrine_cell')
+                    st.button(tr('Build shrine','建神龛'),key='play_submit',on_click=apply_play,args=(gid,state['revision'],dict(kind='shrine',cell=cell)))
+                st.button(tr('Finish shrine building','结束神龛建造'),key='finish_shrines',on_click=apply_play,args=(gid,state['revision'],dict(kind='finish_shrines')))
+            else:
+                mode=st.selectbox(tr('Action','行动'),['pair','tile_shrine','discard'],format_func=lambda m:{'pair':tr('Identical pair','完全相同的一对'),'tile_shrine':tr('Tile and shrine','牌块与神龛'),'discard':tr('Discard for 1 point','弃牌得1分')}[m],key='dragon_action')
+                castle=state['castle'];top=max(map(len,castle));first=st.selectbox(tr('First tile coordinate','第一块牌的位置'),[i for i in range(64) if gameplay.available(castle,i) and len(castle[i])==top],key='dragon_first')
+                second=None
+                if mode=='pair':
+                    from copy import deepcopy
+                    temp=deepcopy(castle);tile=temp[first].pop()
+                    matches=[i for i in range(64) if gameplay.available(temp,i) and temp[i][-1]==tile]
+                    second=st.selectbox(tr('Matching second tile','第二块匹配牌'),matches,index=0 if matches else None,key='dragon_second')
+                targets=st.multiselect(tr('Destination spaces (in order)','放置位置（按顺序）'),gameplay.places(state['players'][0]),max_selections=2 if mode=='pair' else 1,key='dragon_targets') if mode!='discard' else []
+                st.button(tr('Confirm move','确认操作'),key='play_submit',on_click=apply_play,args=(gid,state['revision'],dict(kind=mode,first=first,second=second,targets=targets)))
+    if REVIEWING or gameplay.ready(state) or QUICK_REVIEW:
+        next_button(stage,tr('Continue to comprehension questions','继续理解题') if REVIEWING or gameplay.ready(state) else tr('Skip encounter for quick review','快速审阅：跳过体验'))
+    else:st.info(tr('Keep playing to reach the encounter target. Your moves are saved automatically.','请继续游戏以达到体验目标；每步操作均自动保存。'))
+
 def admin():
     st.title('Researcher dashboard')
     configured=setting('PILOT_ADMIN_PASSWORD')
@@ -110,7 +160,7 @@ STORE=Store(DB_PATH)
 if st.query_params.get('researcher')=='1': admin();st.stop()
 
 st.markdown('''<style>
-.block-container{max-width:880px;padding-top:4.5rem;padding-bottom:3rem}
+.block-container{max-width:1180px;padding-top:4.5rem;padding-bottom:3rem}
 h1{font-size:2.2rem!important;line-height:1.2!important;letter-spacing:-.03em}
 h2{font-size:1.5rem!important;margin-top:1.2rem!important}
 p,li{line-height:1.75} [data-testid="stMetricValue"]{font-size:1.7rem}
@@ -134,7 +184,7 @@ if token and p is None:
     st.error(tr('This session link is invalid or was withdrawn. Open the original study link to start again.','此会话链接无效或已撤回。请从原始研究链接重新进入。'));st.stop()
 if p and not STORE.materials_match(p['participant_id']):
     st.info(tr('The study materials changed after this preview session began. Start a fresh session from the original study link; your earlier records remain versioned.','此预览会话开始后研究材料已更新。请从原始研究链接开始新的会话；先前记录仍保留其版本。'))
-    st.link_button(tr('Open the study start page','打开研究起始页'),setting('PILOT_PUBLIC_URL','http://localhost:8502'))
+    st.link_button(tr('Open the study start page','打开研究起始页'),setting('PILOT_PUBLIC_URL','http://localhost:8503'))
     st.stop()
 if p:
     st.session_state.participant_id=p['participant_id'];st.session_state.resume_token=token
@@ -145,7 +195,7 @@ if not p:
     LANG='zh' if language=='简体中文' else 'en';st.session_state.language=LANG
     st.caption(tr('A short introduction to two board games','两款桌游的简短体验'))
     st.title(text(STUDY['study_title'],LANG))
-    st.write(tr('Explore two board games, learn their basic rules and try a short activity for each. There are no purchases to make.','您将了解两款桌游、学习基本规则，并分别完成简短活动。您无需购买任何产品。'))
+    st.write(tr('Learn two board games and play short interactive encounters against a deterministic computer opponent. There are no purchases to make.','您将学习两款桌游，并与确定性电脑对手进行简短互动体验。您无需购买任何产品。'))
     st.write(tr('Allow about 15–20 minutes for this website, plus time for the external questionnaires.','本网站约需15–20分钟，另需预留外部问卷填写时间。'))
     with st.container(border=True):
         st.subheader(tr('Before starting','开始之前'))
@@ -191,7 +241,9 @@ if gid:
     st.title(game['title'])
 
 with st.empty().container():
-    if kind=='product':
+    if kind=='play':
+        render_play(stage,gid,p)
+    elif kind=='product':
         st.write(text(game['culture'],LANG))
         asset(game['hero_asset'],tr('AI-generated research rendering based on official product references; not an exact product photograph.','根据官方产品资料生成的AI研究展示图，并非精确的产品照片。'))
         st.write(text(game['description'],LANG))
@@ -240,11 +292,11 @@ with st.empty().container():
         st.subheader(tr('Quick questions','简短答疑'))
         for faq in game['faq']:
             with st.expander(text(faq['question'],LANG)): st.write(text(faq['answer'],LANG))
-        next_button(stage,tr('Try a short activity','开始简短活动'))
+        next_button(stage,tr('Play the interactive encounter','开始互动体验'))
     elif kind in ('trial','quiz'):
         st.subheader(tr('Try one short turn','试做一个简短回合') if kind=='trial' else tr('Check your understanding','检查您的理解'))
         if kind=='trial': asset(game['trial_asset'],tr('AI-rendered components for decision 1; decisions 2 and 3 describe the next steps.','第1项决策使用此AI组件示意图；第2和第3项描述后续步骤。'))
-        st.write(tr('Saved answers are shown below. You can review them and continue to the next page.','下方显示已保存的回答，您可查看后继续下一页。') if REVIEWING else tr('For quick review, answer any items you wish or continue with all items blank.','快速审阅时，您可选择作答，也可全部留空后继续。') if QUICK_REVIEW else tr('Choose one answer for each item. Answers will be available after the full pilot is complete.','请每题选择一个答案。完整试做结束后可查看答案。'))
+        st.write(tr('Saved answers are shown below. You can review them and continue to the next page.','下方显示已保存的回答，您可查看后继续下一页。') if REVIEWING else tr('For quick review, answer any items you wish or continue with all items blank.','快速审阅时，您可选择作答，也可全部留空后继续。') if QUICK_REVIEW else tr('Choose one answer for each item. Answers will be available after the full session is complete.','请每题选择一个答案。完整体验结束后可查看答案。'))
         qs=game['trials' if kind=='trial' else 'quiz'];answers={}
         prior=STORE.task_answers(p['participant_id'],gid,kind) if REVIEWING else st.session_state.get('task_drafts',{}).get(stage,{})
         with st.form('game_task'):
@@ -262,7 +314,7 @@ with st.empty().container():
         else:
             base=setting(f'PILOT_SURVEY_URL_{position}')
             STORE.prepare_handoff(p['participant_id'],gid,bool(base),setting('PILOT_QUESTIONNAIRE_VERSION','external-unconfigured'))
-            public=setting('PILOT_PUBLIC_URL','http://localhost:8502').rstrip('/')
+            public=setting('PILOT_PUBLIC_URL','http://localhost:8503').rstrip('/')
             return_url=public+'/?'+urlencode({'resume':st.session_state.resume_token})
             if base:
                 try:
@@ -284,7 +336,7 @@ with st.empty().container():
     elif stage=='complete':
         st.title(tr('Thank you for taking part','感谢参与'))
         st.success(tr('Your website session is complete.','您的网站体验已完成。'))
-        st.write(tr('This pilot compares two culturally different board-game stimuli and checks whether their instructions, activities and presentation are suitable for a later study. It does not establish that either culture or game is superior.','本试做比较两款呈现不同文化的桌游，检查说明、活动和呈现方式是否适合后续研究。它并不证明任何文化或游戏更优越。'))
+        st.write(tr('This study explores two culturally different board-game stimuli and checks whether their instructions, activities and presentation are suitable for a later study. It does not establish that either culture or game is superior.','本研究比较两款呈现不同文化的桌游，检查说明、活动和呈现方式是否适合后续研究。它并不证明任何文化或游戏更优越。'))
         st.write(tr('Please follow your external platform’s instructions to finish the study and claim any participation payment.','请按照外部平台的说明完成研究并领取可能的参与报酬。'))
         with st.expander(tr('Activity answers and official rule sources','活动答案与官方规则来源')):
             for g in order:

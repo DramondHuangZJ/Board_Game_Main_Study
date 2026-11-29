@@ -1,0 +1,27 @@
+{
+  "method": "actual local Streamlit WebSocket sessions and custom-component callbacks",
+  "sessions": [
+    {
+      "language": "en",
+      "moves": 12,
+      "game_turns": {
+        "dragon_castle": 6,
+        "azul": 6
+      },
+      "completed": true,
+      "resume": true,
+      "previous_checks": 2
+    },
+    {
+      "language": "zh",
+      "moves": 13,
+      "game_turns": {
+        "dragon_castle": 6,
+        "azul": 6
+      },
+      "completed": true,
+      "resume": true,
+      "previous_checks": 2
+    }
+  ]
+}

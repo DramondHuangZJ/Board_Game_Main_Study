@@ -1,7 +1,7 @@
 {
   "study_title": {
-    "en": "Board Game Learning Study",
-    "zh": "桌游学习研究"
+    "en": "Board Game Experience Study",
+    "zh": "桌游互动体验研究"
   },
   "estimated_minutes": "15–20",
   "translation_status": "draft_requires_review",
@@ -14,5 +14,6 @@
   "prices_approved": false,
   "external_screening_approved": false,
   "handoff_method": "participant_reported",
-  "handoff_timing": "after_each_game"
+  "handoff_timing": "after_each_game",
+  "gameplay_approved": false
 }

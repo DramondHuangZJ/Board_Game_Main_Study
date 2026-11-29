@@ -1,0 +1,1 @@
+{"private":true,"name":"board-game-main-study","scripts":{"test":"node --test tests/board.test.cjs"},"devDependencies":{"jsdom":"^26.0.0"}}

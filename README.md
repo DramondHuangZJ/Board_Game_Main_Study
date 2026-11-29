@@ -1,5 +1,53 @@
-# Board Game Main Study
+# Board Game Main Study — interactive development preview
 
-Separate main-study application under development. Interactive Dragon Castle and Azul; bilingual; questionnaires external; no AI-support manipulation in this first version.
+A **separate application and repository** for interactive Dragon Castle and Azul encounters, in English and Simplified Chinese. The pilot application is unchanged. This first version focuses on gameplay; it does **not** implement randomized AI-support/no-AI treatments or claim readiness for recruitment.
 
-Streamlit entrypoint: app.py. Python 3.12. Preview mode only.
+## Run locally
+
+Python 3.11 or 3.12:
+
+```sh
+cd '/Users/dramond/.codex/.chatgpt-projects/g-p-6a8abbc6e30c8191aa8cd7203958ed24/main_study_streamlit'
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements-dev.txt
+.venv/bin/python -m streamlit run app.py --server.port 8503
+```
+
+The environment is already prepared on this computer. Open http://127.0.0.1:8503 . The terminal process must remain running.
+
+## What participants do
+
+Counterbalanced game order → illustrated product/rules → interactive encounter → five comprehension questions → external questionnaire → second game → debrief. Quick review is enabled only in preview and can skip encounter/question completion; turn it off with `PILOT_QUICK_REVIEW=false` for a compulsory walkthrough. Saved pages can be reviewed with Previous/Return controls. Only confirmed game moves are durable; unconfirmed board selections are not saved.
+
+Click tiles and destinations on the interactive board, then confirm the move. Text controls in the accessibility expander operate the same server-side engine. The computer uses deterministic rules, not an LLM or an experimental AI-assistance treatment. Its moves are automatic; scores and public board states update after each move.
+
+### Short encounter scope
+
+These are **shortened study encounters, not complete retail implementations**. Default exposure: six participant turns per game; Azul additionally requires at least one completed drafting/wall-scoring round. Participants may continue after the target. Dragon Castle uses a disclosed 8×8 / 6×6 / 4×4 custom practice castle (116 tiles), full 8×8 personal realms, exact-pair collection, alternative actions, legal placement, mandatory consolidation, shrine limits and height scores. The countdown/final-round system is taught in the lesson but is not played in this short encounter. If the castle empties, the encounter ends. Shrine values shown in review are provisional end-game values, not awarded immediately.
+
+Azul uses five four-tile factories, the shared center and first-player marker, one-color drafting, pattern lines, overflow, wall scoring, floor penalties, round refills and game-end bonuses if a full wall row is reached. The first player begins round one; later starter order follows the marker. A short encounter can finish before a retail game's end; current scores are not a full-game win/loss outcome.
+
+AI-generated component **materials** are reused under exact code-rendered symbols/colors and accessible labels. Letter/number codes on Dragon tiles preserve type/symbol identity; this is a digital learning representation, not an exact commercial artwork reproduction.
+
+## Architecture and data
+
+`app.py`: bilingual flow, component host, accessible controls and protected researcher dashboard. `game_component/index.html`: buildless, responsive, keyboard-operable HTML/JS board with Streamlit's component bridge. `pilot/gameplay.py`: pure deterministic rules. `pilot/storage.py`: private SQLite transactions, stable randomized order, opaque resume capability, move revisions and stale/double-submit prevention. `play_states` contains current JSON board states; `play_events` contains accepted actions, revisions, state hashes and timestamps. Existing quiz, handoff and page timing tables remain. Empty legacy trial tables are retained for export compatibility, not presented as gameplay results. `pilot/runtime.py` refreshes changed Python modules together during hot updates.
+
+The local database is `data/pilot.sqlite3`, excluded from Git. Preview records are test-only and excluded from default exports. Resume tokens/cookies are never exported. Withdrawal deletes gameplay states/events as well as other saved answers. Researcher exports: `.venv/bin/python admin.py --include-tests export --output exports/review.zip`. Set `PILOT_ADMIN_PASSWORD` for the protected `?researcher=1` dashboard. No real credentials are included.
+
+## Validation
+
+```sh
+.venv/bin/python -m pytest -q
+npm ci --cache .npm-cache --ignore-scripts
+npm test
+.venv/bin/python research/verify_local.py
+```
+
+The last command requires the local server and creates test sessions using the real Streamlit WebSocket/custom-component protocol. It plays both games through the encounter targets in both languages, checks component texture delivery, Previous/Return, completion and resume. Browser control was unavailable; DOM interaction tests and server protocol tests are distinct from a visual browser review.
+
+## Deploy later
+
+GitHub: https://github.com/DramondHuangZJ/Board_Game_Main_Study (private). Branch `main`; file `app.py`; Python 3.12. Full entrypoint URL: https://github.com/DramondHuangZJ/Board_Game_Main_Study/blob/main/app.py . Streamlit must have access to this private repository. Use `PILOT_MODE="preview"`; set `PILOT_PUBLIC_URL` to the eventual deployment URL. No deployment is claimed; the user requested local testing and will deploy later.
+
+Community Cloud's local disk is not approved durable storage for real study data. Before recruitment, approve the protocol/stimuli, exact exposure/starting layout, computer policy, real survey URLs/returns, Chinese translation, ethics/contact/retention details, and persistent storage. See `docs/RESEARCH_DECISIONS.md`. Collection mode is intentionally blocked until these checks, including `gameplay_approved`, are configured.

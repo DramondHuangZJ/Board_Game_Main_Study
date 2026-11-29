@@ -4,8 +4,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 ROOT=Path(__file__).resolve().parents[1]
 GAMES=json.loads((ROOT/'config/games.json').read_text())
-APP_VERSION='pilot-1.3.0'
-PROTOCOL_VERSION='external-survey-no-break-2'
+APP_VERSION='main-0.1.0'
+PROTOCOL_VERSION='main-interactive-encounters-1'
 
 def reload_materials():
     """Refresh config on reruns while preserving shared references in storage/scoring."""
@@ -20,7 +20,7 @@ def text(value,lang='en'):
 def pages(order):
     result=[]
     for g in order:
-        result.extend(f'{s}:{g}' for s in ('product','learn','trial','quiz','handoff'))
+        result.extend(f'{s}:{g}' for s in ('product','learn','play','quiz','handoff'))
     return result+['finish','complete']
 
 def score_answers(game,kind,answers):
