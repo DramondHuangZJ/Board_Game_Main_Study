@@ -5,8 +5,8 @@
       "language": "en",
       "moves": 12,
       "game_turns": {
-        "dragon_castle": 6,
-        "azul": 6
+        "azul": 6,
+        "dragon_castle": 6
       },
       "completed": true,
       "resume": true,
@@ -14,7 +14,7 @@
     },
     {
       "language": "zh",
-      "moves": 13,
+      "moves": 14,
       "game_turns": {
         "dragon_castle": 6,
         "azul": 6

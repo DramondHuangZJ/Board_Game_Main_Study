@@ -1,6 +1,9 @@
 {
   "dragon_castle": {
-    "title": "Dragon Castle",
+    "title": {
+      "en": "Chinese game",
+      "zh": "中国游戏"
+    },
     "culture": {
       "en": "Chinese-inspired fantasy setting",
       "zh": "受中国文化启发的奇幻世界"
@@ -104,7 +107,7 @@
           "zh": "取走A（商人2）后，B是可取的商人2。C是商人3：类别相同但图案不同。D是两条长边都被挡住的商人2。B是合法的第二块匹配牌。"
         },
         "rule_ref": "p.5",
-        "asset": "dragon_castle_trial_v1.png"
+        "asset": "chinese_trial_v1.png"
       },
       {
         "title": {
@@ -116,7 +119,7 @@
           "zh": "4块上下左右相连的商人牌，即使数字不同，也组成一组。合并该组得2分，然后可使用库存放置1个神龛。仅对角相邻的牌不属于该组。"
         },
         "rule_ref": "pp.6–7",
-        "asset": "dragon_castle_scoring_v1.png"
+        "asset": "chinese_scoring_v1.png"
       }
     ],
     "faq": [
@@ -422,7 +425,7 @@
       }
     ],
     "id": "dragon_castle",
-    "stimulus_version": "main-stimuli-1-interactive",
+    "stimulus_version": "main-neutral-branding-1",
     "rules_version": "encounter-rules-1",
     "access_date": "2026-11-24",
     "price": {
@@ -430,35 +433,18 @@
       "zh": "人民币299元 · 实验价格暂定"
     },
     "price_is_placeholder": true,
-    "hero_asset": "dragon_castle_product_v1.png",
+    "hero_asset": "chinese_product_neutral_v2.png",
     "hero_type": "ai_generated_product_rendering",
-    "trial_asset": "dragon_castle_trial_v1.png",
-    "rule_captures": [
-      {
-        "asset": "dragon_rule_tiles.png",
-        "caption": {
-          "en": "Actual tile types · official rulebook detail",
-          "zh": "实际牌块类别 · 官方规则书局部图"
-        },
-        "page": 6
-      },
-      {
-        "asset": "dragon_rule_groups.png",
-        "caption": {
-          "en": "Connected groups · official rulebook detail",
-          "zh": "相连牌组 · 官方规则书局部图"
-        },
-        "page": 6
-      }
-    ],
+    "trial_asset": "chinese_trial_v1.png",
+    "rule_captures": [],
     "board_overview": {
       "title": {
         "en": "Meet the castle and your realm",
         "zh": "先认识公共城堡与个人领地"
       },
       "asset": {
-        "en": "dragon_board_overview_en_v1.png",
-        "zh": "dragon_board_overview_zh_v1.png"
+        "en": "chinese_board_overview_en_v1.png",
+        "zh": "chinese_board_overview_zh_v1.png"
       },
       "intro": {
         "en": "Take tiles from the shared castle and build your own realm. You score by consolidating groups, building shrines and collecting countdown tokens. This pilot uses the beginner rules without Spirit or Dragon cards and asks for three decisions, not a full game.",
@@ -549,7 +535,7 @@
           "en": "Choose your first tile from the highest floor that still has tiles. It must be exposed and have at least ONE long side with no neighboring tile alongside it. A free short end alone is not enough. Taking a tile may make other tiles available.",
           "zh": "第一块牌必须取自当前仍有牌的最高层。它必须未被上方牌覆盖，且至少一条长边没有相邻牌。只有短边空出并不够。取走一块牌后，其他牌可能变得可取。"
         },
-        "asset": "dragon_available_step_v1.png",
+        "asset": "chinese_available_step_v1.png",
         "caption": {
           "en": "AI illustration · 1: the upper long edge is open, so the tile is available. 2: both long edges are blocked, even though the short ends are open. The first pick must also be on the highest remaining floor.",
           "zh": "AI示意图 · 图1：上方长边空出，因此可取。图2：两条长边均被挡住，即使短边空出也不可取。第一块还必须在当前最高层。"
@@ -569,7 +555,7 @@
           "en": "After the first tile, you may take a second available tile with the EXACT SAME SYMBOL. This second tile can come from any floor. In the example, two-coin Merchant matches two-coin Merchant; three-coin Merchant does not match, although both are Merchants. A blocked matching tile still cannot be taken.",
           "zh": "取第一块后，您可再取一块图案完全相同且可取的牌。第二块可来自任意层。例如商人2只与商人2匹配；商人3虽属同类，图案却不同。图案相同但被挡住的牌也不能取。"
         },
-        "asset": "dragon_castle_trial_v1.png",
+        "asset": "chinese_trial_v1.png",
         "caption": {
           "en": "AI illustration · A has two coins. B is the identical available match. C has three coins. D has two coins but both long sides are blocked.",
           "zh": "AI示意图 · A有2枚铜钱，B图案相同且可取；C有3枚；D虽有2枚，但两条长边均被挡。"
@@ -589,7 +575,7 @@
           "en": "Instead of taking a pair, choose ONE alternative after your first tile. Tile and Shrine: keep that tile, take one shrine from the general pool into your personal supply, then place the tile. Discard Tile: discard the first tile face down beside your realm and take one victory point; you have no collected tile to place.",
           "zh": "也可不取一对，而在取第一块后选择一种替代行动。“牌块与神龛”：保留该牌，从公共库存取1个神龛加入个人库存，随后放置该牌。“弃牌”：将第一块牌背面朝上弃在领地旁，并取得1分；此时没有取得的牌需要放置。"
         },
-        "asset": "dragon_actions_step_v1.png",
+        "asset": "chinese_actions_step_v1.png",
         "caption": {
           "en": "AI illustration · 1: keep the tile and add a loose shrine to your supply. 2: discard the tile for 1 point. These are alternatives, not two actions in the same turn.",
           "zh": "AI示意图 · 图1：保留牌块，神龛加入库存。图2：弃牌换1分。它们是替代选择，不是在同一回合连续执行。"
@@ -609,7 +595,7 @@
           "en": "Place your collected tiles face up in your realm. An empty grid space is legal. A face-down tile with no shrine on it is also legal and raises the new tile by one floor. Never cover a face-up tile or a shrine. Your collected tiles may be placed apart; they do not have to touch.",
           "zh": "将本回合保留的牌正面朝上放在个人领地。可放在空格，也可叠在没有神龛的背面牌上，使新牌升高一层。不可覆盖正面牌或神龛。取得的牌可以分开放置，不必相邻。"
         },
-        "asset": "dragon_placement_step_v1.png",
+        "asset": "chinese_placement_step_v1.png",
         "caption": {
           "en": "AI illustration · 1: empty space ✓. 2: face-down support ✓. 3: face-up support ✗. 4: a shrine cannot be covered ✗.",
           "zh": "AI示意图 · 图1空格可放；图2背面牌上可放；图3不可覆盖正面牌；图4不可覆盖神龛。"
@@ -629,7 +615,7 @@
           "en": "If your placement creates a connected group of at least FOUR face-up tiles of one type, you must flip the ENTIRE group face down and collect its points. Touching edges count; touching only at corners does not. A group can span different floors. Numbers/symbols within the type may differ: Merchant 1, 2 and 3 can belong to one Merchant group.",
           "zh": "若放牌后形成至少4块同类正面牌相连的牌组，必须将整组翻至背面并取得对应分数。上下左右边相连才算，仅角相碰不算；牌组可跨不同层。同类别中的数字或图案可不同，例如商人1、2、3可属于同一商人组。"
         },
-        "asset": "dragon_consolidate_step_v1.png",
+        "asset": "chinese_consolidate_step_v1.png",
         "caption": {
           "en": "AI illustration · 1: four edge-connected Merchant tiles with different coin counts. 2: all four flip face down; two 1-point tokens total 2 points.",
           "zh": "AI示意图 · 图1：4块铜钱数量不同但边相连的商人牌。图2：整组翻背，取得两个1分标记，共2分。"
@@ -653,7 +639,7 @@
           "en": "Immediately after consolidating, you may use shrines from your personal supply on tiles you JUST flipped: up to ONE shrine for a faction group, or TWO for a special group. At most one shrine per tile. Consolidating Dragons also gives +1 point now. Built shrines score at game end: floor 1 = 1 point, floor 2 = 2 points, floor 3 or higher = 3 points each.",
           "zh": "合并后，可立即使用个人库存神龛，放在本次刚翻背的牌上：普通阵营组最多1个，特殊牌组最多2个，每块牌最多1个。合并龙组还立即额外得1分。已建神龛在游戏结束时按高度计分：第1层值1分，第2层值2分，第3层及以上每个值3分。"
         },
-        "asset": "dragon_shrines_step_v1.png",
+        "asset": "chinese_shrines_step_v1.png",
         "caption": {
           "en": "AI illustration · Three separate examples: a shrine on one tile scores 1, on two stacked tiles scores 2, on three stacked tiles scores 3 at game end.",
           "zh": "AI示意图 · 三个独立示例：神龛位于1层、2层、3层牌堆上，结束时分别得1、2、3分。"
@@ -693,7 +679,10 @@
     ]
   },
   "azul": {
-    "title": "Azul",
+    "title": {
+      "en": "Portuguese game",
+      "zh": "葡萄牙游戏"
+    },
     "culture": {
       "en": "Portuguese palace and azulejo tiles",
       "zh": "葡萄牙宫殿与阿祖莱若瓷砖"
@@ -797,7 +786,7 @@
           "zh": "一个展示盘含2块蓝砖、1块红砖和1块黄砖。选择蓝色就取走2块蓝砖，其余移至中央。若对应墙面行没有蓝砖，空的两格图案行可容纳这2块蓝砖。"
         },
         "rule_ref": "printed pp.3–4",
-        "asset": "azul_trial_v1.png"
+        "asset": "portuguese_trial_v1.png"
       },
       {
         "title": {
@@ -809,7 +798,7 @@
           "zh": "已完成的两格图案行将一块蓝砖移至墙面对应格。没有相邻墙砖时，该砖得1分。另一块移入盒盖。该例没有地板扣分。"
         },
         "rule_ref": "printed pp.4–5",
-        "asset": "azul_scoring_v1.png"
+        "asset": "portuguese_scoring_neutral_v2.png"
       }
     ],
     "faq": [
@@ -1095,7 +1084,7 @@
       }
     ],
     "id": "azul",
-    "stimulus_version": "main-stimuli-1-interactive",
+    "stimulus_version": "main-neutral-branding-1",
     "rules_version": "encounter-rules-1",
     "access_date": "2026-11-24",
     "price": {
@@ -1103,27 +1092,10 @@
       "zh": "人民币299元 · 实验价格暂定"
     },
     "price_is_placeholder": true,
-    "hero_asset": "azul_product_v1.png",
+    "hero_asset": "portuguese_product_neutral_v2.png",
     "hero_type": "ai_generated_product_rendering",
-    "trial_asset": "azul_trial_v1.png",
-    "rule_captures": [
-      {
-        "asset": "azul_rule_board.png",
-        "caption": {
-          "en": "Actual player board · official rulebook detail",
-          "zh": "实际玩家板 · 官方规则书局部图"
-        },
-        "page": 2
-      },
-      {
-        "asset": "azul_rule_tiling.png",
-        "caption": {
-          "en": "Moving completed lines to the wall · official rulebook detail",
-          "zh": "将完成行移至墙面 · 官方规则书局部图"
-        },
-        "page": 4
-      }
-    ],
+    "trial_asset": "portuguese_trial_v1.png",
+    "rule_captures": [],
     "walkthrough": [
       {
         "title": {
@@ -1134,7 +1106,7 @@
           "en": "Your goal is the most points. On a turn, choose one color from ONE factory and take ALL its tiles of that color. Move every other tile on that factory to the shared center.",
           "zh": "目标是获得最多分数。每次从一个工厂展示盘选择一种颜色，取走该盘该颜色的全部砖，其余瓷砖移至公共中央。"
         },
-        "asset": "azul_factory_step_v1.png",
+        "asset": "portuguese_factory_step_v1.png",
         "caption": {
           "en": "AI illustration · Panel 1: two blue, one red, one yellow. Panel 2: take both blue; red and yellow go to the center.",
           "zh": "AI示意图 · 图1：2蓝、1红、1黄。图2：取走2蓝，红砖和黄砖移至中央。"
@@ -1153,7 +1125,7 @@
           "en": "Instead of a factory, you may take ALL tiles of one color from the center. The first player to take from the center this round also takes the starting-player marker and puts it on the leftmost empty floor space. Other colors stay in the center.",
           "zh": "也可不选工厂，而从公共中央取走某一种颜色的全部砖。该轮首位从中央取砖的玩家，还必须拿取起始玩家标记，放在地板行最左侧空格；其余颜色留在中央。"
         },
-        "asset": "azul_center_step_v1.png",
+        "asset": "portuguese_center_step_v1.png",
         "caption": {
           "en": "AI illustration · Take all three red tiles; leave blue and yellow. The first center pick also takes the marker onto the floor.",
           "zh": "AI示意图 · 取走3块红砖，蓝砖和黄砖留下。首次从中央取砖时，还需将标记放入地板行。"
@@ -1172,7 +1144,7 @@
           "en": "Choose one pattern line and fill it from right to left. Each line can hold only one color. Its corresponding wall row must not already contain a placed tile of that color. Never split a pick across multiple pattern lines. Tiles that cannot be placed, or that you choose not to place, go to the floor from left to right.",
           "zh": "选择同一个图案行，从右向左填入。每行只能有一种颜色，且对应墙面行不能已有该颜色的已放置瓷砖。一次取砖不能分放多个图案行。无法放入或您选择不放入的瓷砖，从左向右放入地板行。"
         },
-        "asset": "azul_pattern_step_v1.png",
+        "asset": "portuguese_pattern_step_v1.png",
         "caption": {
           "en": "AI illustration · Three blue tiles: two fill a two-space line; one goes to the floor. Blue cannot join a line containing red. Cropped board fragments are simplified.",
           "zh": "AI示意图 · 3块蓝砖中，2块填满两格行，1块进入地板行。已有红砖的行不能加入蓝砖。板块局部为简化示意。"
@@ -1191,7 +1163,7 @@
           "en": "Players repeat choosing and placing in turn until ALL factories and the center are empty. Only then check pattern lines from top to bottom. From each COMPLETE line, move its rightmost tile onto the matching colored space in the same wall row. Remove its other tiles to the box lid. Incomplete lines stay for the next round.",
           "zh": "玩家轮流重复选砖与放砖，直到所有工厂展示盘及中央均无瓷砖，才从上到下检查图案行。每个已填满行将最右侧一块移到同一墙面行的对应颜色格，其余砖移入盒盖。未填满行保留至下一轮。"
         },
-        "asset": "azul_wall_step_v1.png",
+        "asset": "portuguese_wall_step_neutral_v2.png",
         "caption": {
           "en": "AI illustration · A full two-blue line sends ONE blue tile to its wall row; the other goes to the box lid. Flat colored squares are printed spaces.",
           "zh": "AI示意图 · 填满的两蓝行只移1块蓝砖至对应墙面行，另1块移入盒盖。平面彩格为印刷空位。"
@@ -1210,7 +1182,7 @@
           "en": "Score immediately when a tile reaches the wall. An isolated tile scores 1 point. If it joins a horizontal run, count the connected tiles including the new one; do the same separately for a vertical run. For example, a horizontal run of 3 and a vertical run of 2 score 5 together; the new tile counts in both. Diagonals do not connect.",
           "zh": "每块砖移至墙面后立即计分。孤立砖得1分。若形成横向连续组，计入含新砖的连续数量；纵向单独同样计算。例如横向3块、纵向2块，合计5分，新砖在两方向分别计入。斜向不算相连。"
         },
-        "asset": "azul_scoring_v1.png",
+        "asset": "portuguese_scoring_neutral_v2.png",
         "caption": {
           "en": "AI illustration · One raised blue wall tile with no touching placed tiles scores 1 point. Printed colors are not placed tiles.",
           "zh": "AI示意图 · 只有1块凸起蓝砖且无相邻已放砖，得1分。印刷色格不算已放砖。"
@@ -1227,8 +1199,8 @@
         "zh": "先认识完整玩家板"
       },
       "asset": {
-        "en": "azul_board_overview_en_v1.png",
-        "zh": "azul_board_overview_zh_v1.png"
+        "en": "portuguese_board_overview_en_neutral_v2.png",
+        "zh": "portuguese_board_overview_zh_neutral_v2.png"
       },
       "caption": {
         "en": "AI-generated full-board orientation guide based on the official colored-side board. A = pattern lines; B = wall; C = floor line. All wall colors shown here are printed spaces, not placed tiles.",

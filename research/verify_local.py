@@ -1,3 +1,4 @@
+import re
 """Exercise the actual deployed Streamlit session protocol, without browser automation."""
 import argparse,hashlib,json,time,requests,websocket
 from datetime import datetime,timezone
@@ -34,6 +35,10 @@ class Client:
    elif kind=='page_info_changed':self.query=f.page_info_changed.query_string
    elif kind=='delta' and f.delta.HasField('new_element'):
     e=f.delta.new_element
+    for field in ['heading','markdown','alert']:
+     if e.HasField(field):
+      rendered=getattr(e,field).body
+      assert not re.search(r'\bAzul\b|Dragon Castle',rendered,re.I), 'Branded visible text returned by server'
     if e.HasField('exception'):raise RuntimeError('Live application exception: '+str(e.exception))
     elements.append(e)
    elif kind=='script_finished':
@@ -87,7 +92,7 @@ def verify():
      assert json.loads(new_component.json_args)['state']['revision']==state['revision']+1
      continue
     turns[gid]=state['turns']
-    for asset in ['dragon_tile_texture.png','azul_tile_texture.png']:
+    for asset in ['chinese_tile_texture.png','portuguese_tile_texture.png']:
      r=c.http.get(BASE+'component/'+component.component_name+'/assets/'+asset,timeout=10)
      assert r.status_code==200 and r.content==(ROOT/'game_component/assets'/asset).read_bytes()
     # Return to rules then resume the already-saved board.

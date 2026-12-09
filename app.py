@@ -5,6 +5,7 @@ import os
 from pathlib import Path
 from urllib.parse import urlencode
 
+import pandas as pd
 import streamlit as st
 import streamlit.components.v1 as components
 from pilot.runtime import refresh_runtime
@@ -37,7 +38,6 @@ def asset(name,caption):
     if p.is_file(): st.image(str(p),width='stretch')
     else:
         st.info(tr('Illustration unavailable. Please use the complete text description below.','图示暂不可用，请阅读下方完整文字说明。'))
-    st.caption(caption)
 
 def navigate(target,draft_codes=()):
     if draft_codes and not REVIEWING:
@@ -79,10 +79,10 @@ def render_play(stage,gid,p):
     state=STORE.play_state(p['participant_id'],gid)
     st.subheader(tr('Your interactive encounter','您的互动体验'))
     st.write(tr('Play against a fixed-rule computer opponent. This is a shortened encounter using base-game moves, not a full retail match. Tile artwork uses AI-generated materials with precise interface symbols.','您将与固定规则的电脑对手互动。这是使用基础操作的缩短体验，并非完整零售版对局。牌块采用AI生成材质，叠加精确的界面图案。'))
-    st.caption(tr('Target: at least 6 of your turns. Azul also requires one complete wall-tiling round. You may continue playing after reaching the target.','目标：至少完成您自己的6个回合；Azul还需完成至少一次铺墙结算。达到目标后仍可继续试玩。'))
+    st.caption(tr('Target: at least 6 of your turns. The Portuguese game also requires one complete wall-tiling round. You may continue playing after reaching the target.','目标：至少完成您自己的6个回合；葡萄牙游戏还需完成至少一次铺墙结算。达到目标后仍可继续试玩。'))
     if gid=='dragon_castle':st.caption(tr('This short encounter does not play the countdown/final-round actions or optional Spirit/Dragon powers. Shrine height values are provisional until encounter review.','本简短体验不执行倒计时、最后一轮及可选灵体／龙卡能力；神龛按高度的价值在体验回顾中单列。'))
     else:st.caption(tr('Your displayed score is the current game score, not necessarily a complete retail-match result.','所示为当前分数，不一定是完整零售版对局的最终结果。'))
-    event=PLAY_COMPONENT(state=state,language=LANG,readonly=REVIEWING or state.get('ended',False),ivory='assets/dragon_tile_texture.png',square='assets/azul_tile_texture.png',key='board:'+gid,default=None)
+    event=PLAY_COMPONENT(state=state,language=LANG,readonly=REVIEWING or state.get('ended',False),ivory='assets/chinese_tile_texture.png',square='assets/portuguese_tile_texture.png',key='board:'+gid,default=None)
     if isinstance(event,dict) and event and not REVIEWING and st.session_state.get('last_board_event')!=event.get('event_id'):
         st.session_state.last_board_event=event.get('event_id')
         apply_play(gid,event.get('revision'),event.get('action',{}));st.rerun()
@@ -138,11 +138,11 @@ def admin():
     st.caption(r['label'])
     st.metric('Participants started',r['participants_started'])
     c1,c2=st.columns(2);c1.metric('Completed',r['status_counts'].get('completed',0));c2.metric('In progress',r['status_counts'].get('in_progress',0))
-    st.write('Status counts',r['status_counts']);st.write('Assigned orders',r['order_counts'])
+    st.write('Status counts',r['status_counts']);st.write('Assigned orders',{k.replace('dragon_castle','Chinese game').replace('azul','Portuguese game'):v for k,v in r['order_counts'].items()})
     if r['mean_completion_seconds'] is not None: st.metric('Mean elapsed minutes',round(r['mean_completion_seconds']/60,1))
     st.caption(r['timing_note'])
     for title,key in [('Comprehension by game','quiz_by_game'),('Comprehension by item','quiz_by_item'),('Missing task responses','missing'),('Paired task diagnostics','paired_diagnostics')]:
-        st.subheader(title);st.dataframe(r[key],width='stretch')
+        st.subheader(title);st.dataframe(pd.DataFrame(r[key]).replace({'azul':'Portuguese game','dragon_castle':'Chinese game'}),width='stretch')
     st.info(r['bounds_note']);st.info(r['external_note'])
     st.subheader('Exports')
     incomplete=st.checkbox('Include unfinished sessions in export',value=False)
@@ -203,7 +203,7 @@ if not p:
         st.write(tr('Participation is voluntary. This site saves anonymous task responses and elapsed page times as you proceed. It does not ask for your name or email. You may leave before finishing, or use “Withdraw” to delete saved website answers before final submission. External-platform withdrawal follows that platform’s study information.','参与完全自愿。本网站会逐步保存匿名任务回答和页面经过时间，不询问姓名或邮箱。您可在完成前离开，或在最终提交前使用“撤回”删除已保存的网站回答。外部平台的撤回按其研究说明处理。'))
     contact=STUDY['research_contact'] or tr('[Research contact pending confirmation]','[研究联系信息待确认]')
     st.caption(contact)
-    st.caption(tr('Preview uses AI-generated product renderings, official rulebook figure captures and an experimental price placeholder. These materials are not approved for recruitment yet.','预览使用AI生成的产品展示图、官方规则书局部图和暂定实验价格；材料尚未获准用于正式招募。'))
+    st.caption(tr('Preview uses AI-generated product renderings, an experimental price placeholder. These materials are not approved for recruitment yet.','预览使用AI生成的产品展示图、暂定实验价格；材料尚未获准用于正式招募。'))
     if st.button(tr('Start preview' if MODE=='preview' else 'Start the game activities','开始预览' if MODE=='preview' else '开始游戏活动'),type='primary',width='stretch'):
         forced=None
         if MODE=='preview' and setting('PILOT_TEST_ORDER'):
@@ -238,7 +238,7 @@ kind,_,gid=stage.partition(':')
 if gid:
     game=GAMES[gid];position=order.index(gid)+1
     st.caption(tr(f'GAME {position} OF 2',f'游戏{position}／2'))
-    st.title(game['title'])
+    st.title(text(game['title'],LANG))
 
 with st.empty().container():
     if kind=='play':
@@ -264,7 +264,7 @@ with st.empty().container():
                     st.subheader(text(area['title'],LANG))
                     st.write(text(area['text'],LANG))
                     st.caption(text(area['example'],LANG))
-            st.caption(text(overview.get('note',overview.get('score_track','')),LANG))
+            if overview.get('score_track'):st.write(text(overview['score_track'],LANG))
             st.write(text(game['lesson_intro'],LANG))
             st.info(text(game['lesson_flow'],LANG))
             for step in game['walkthrough']:
@@ -281,12 +281,6 @@ with st.empty().container():
             st.write(tr('Read the six short sections and two examples. You can keep this page open until you are ready.','请阅读以下6个简短部分和2个示例。准备好后再继续。'))
             for sec in game['sections']:
                 st.subheader(text(sec['title'],LANG));st.write(text(sec['text'],LANG))
-        with st.expander(tr('Official rulebook reference figures','官方规则书参考图')):
-            cols=st.columns(2)
-            for col,capture in zip(cols,game['rule_captures']):
-                with col:
-                    asset(capture['asset'],text(capture['caption'],LANG))
-                    st.caption(tr('Source: official rulebook, printed page ','来源：官方规则书，印刷页码 ')+str(capture['page']))
         for example in ([] if game.get('walkthrough') else game['examples']):
             st.subheader(text(example['title'],LANG));asset(example['asset'],tr('AI-generated component illustration; use the text for exact rules.','AI生成的游戏组件示意图；具体规则以文字为准。'));st.write(text(example['text'],LANG))
         st.subheader(tr('Quick questions','简短答疑'))
@@ -338,14 +332,13 @@ with st.empty().container():
         st.success(tr('Your website session is complete.','您的网站体验已完成。'))
         st.write(tr('This study explores two culturally different board-game stimuli and checks whether their instructions, activities and presentation are suitable for a later study. It does not establish that either culture or game is superior.','本研究比较两款呈现不同文化的桌游，检查说明、活动和呈现方式是否适合后续研究。它并不证明任何文化或游戏更优越。'))
         st.write(tr('Please follow your external platform’s instructions to finish the study and claim any participation payment.','请按照外部平台的说明完成研究并领取可能的参与报酬。'))
-        with st.expander(tr('Activity answers and official rule sources','活动答案与官方规则来源')):
+        with st.expander(tr('Activity answers','活动答案')):
             for g in order:
-                st.subheader(GAMES[g]['title'])
+                st.subheader(text(GAMES[g]['title'],LANG))
                 for q in GAMES[g]['trials']+GAMES[g]['quiz']:
                     answer=next(o['text'] for o in q['options'] if o['id']==q['answer'])
                     st.write(text(q['prompt'],LANG)+' → '+text(answer,LANG))
                     st.caption(q['rule_ref'])
-                st.link_button(tr('Official English rulebook','官方英文规则书'),GAMES[g]['rules_url'])
 
 if kind not in ('trial','quiz'):
     st.button(tr('Previous page','上一页'),key='previous_page',width='stretch',disabled=VIEW_INDEX==0,on_click=navigate,args=(VIEW_INDEX-1,))

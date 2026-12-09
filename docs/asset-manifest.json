@@ -1,152 +1,107 @@
 [
   {
-    "file": "assets/azul_board_overview_en_v1.png",
-    "bytes": 2003316,
-    "sha256": "07b03c6045ead0a1f30f1a2a6cec116cd2ba0bf0ae40387b147e365b147fe94d",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_board_overview_zh_v1.png",
-    "bytes": 1953612,
-    "sha256": "43da493d889f5b67690f8a32c4c462ff9ed554d7fa302c54de62e3f8ddf1548e",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_center_step_v1.png",
-    "bytes": 2108615,
-    "sha256": "854e630d5ded21b0fef98359217c5b94fdac8b4f9c116c77229e50e70c14c0ca",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_factory_step_v1.png",
-    "bytes": 2147926,
-    "sha256": "d94acd7742f97a37a599cf9d202bc6c35106aa0c68c6b4155d9f9295420e3464",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_pattern_step_v1.png",
-    "bytes": 2229046,
-    "sha256": "17cf1635c51f4727a13cc273db0a12847314d19ee7274f2bd8e5bf1f11e9bd5c",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_product_v1.png",
-    "bytes": 2691746,
-    "sha256": "0d1a69635a7a87a6c8c2e3d067c6894663207ed421e0082a26a1bb49a03da898",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_rule_board.png",
-    "bytes": 946203,
-    "sha256": "874ca306e8dba3f4d774a192c13b2df527f1adc0a6d2684c91256f1f376534ae",
-    "kind": "official rulebook reference capture"
-  },
-  {
-    "file": "assets/azul_rule_tiling.png",
-    "bytes": 827110,
-    "sha256": "a563e77d529e88747ad42452f526d9848dcb191c42cb93e6f8e79033b704fbd5",
-    "kind": "official rulebook reference capture"
-  },
-  {
-    "file": "assets/azul_scoring_v1.png",
-    "bytes": 3267132,
-    "sha256": "3a8e9dc0e6bbe4c033e318fd4cd792b5d177aaa1054ec54b177fea3dbb9079f4",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_tile_texture.png",
-    "bytes": 1714976,
-    "sha256": "2a87b71bdcd66e51a6d379931e34a0a63ca5b64e9b463b981961564460bade5b",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/azul_trial_v1.png",
-    "bytes": 2556694,
+    "asset": "portuguese_trial_v1.png",
     "sha256": "9b3a75cd3d053b3bc0c616da1f312666d39c05b1899fb55af3b177db3c9bc9f3",
-    "kind": "AI-generated image/material"
+    "bytes": 2556694
   },
   {
-    "file": "assets/azul_wall_step_v1.png",
-    "bytes": 2927494,
-    "sha256": "a779e0a5197de61faddc87ade3b7da964834f1206ac4ff75d32a4ef3fd42a5b0",
-    "kind": "AI-generated image/material"
+    "asset": "portuguese_board_overview_en_neutral_v2.png",
+    "sha256": "85d2a29f4f658949809caf3e09adb6d89c4bc3f4fca3ae89bcc1080e482aa8cd",
+    "bytes": 1996476
   },
   {
-    "file": "assets/dragon_actions_step_v1.png",
-    "bytes": 2390608,
-    "sha256": "e7e0365ea1672d39db5fc0d58126820cd23587e468b0757c60b3f642b780d0a9",
-    "kind": "AI-generated image/material"
+    "asset": "portuguese_wall_step_neutral_v2.png",
+    "sha256": "2b4da3cb85cb0c7d8fc4345ec4e2e29970955f6b0727d5bb3b435f0ecf391859",
+    "bytes": 2677792
   },
   {
-    "file": "assets/dragon_available_step_v1.png",
-    "bytes": 2907857,
-    "sha256": "21faf799ee90b63ef41a219cad07a78881abddd9638d438640770e805bd81928",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/dragon_board_overview_en_v1.png",
-    "bytes": 2431576,
-    "sha256": "28d90f8c1e5ff93254cb5b1044d30f0684301ee2900cb988cfb5f61f7293e1b2",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/dragon_board_overview_zh_v1.png",
-    "bytes": 2235298,
-    "sha256": "69ea0aa935e046223baf23eeaacbfca21a42006af8981aba1c7e7365047c9363",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/dragon_castle_product_v1.png",
-    "bytes": 2349443,
-    "sha256": "9b96a11d5f9f881f0a4ce5b8fa36a6d02bbbee5f73085672e28801a4088f304d",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/dragon_castle_scoring_v1.png",
-    "bytes": 2828931,
-    "sha256": "91b46b7f6fd7d7b32fe87f0a91a189e8ec49afbff3da01aef9c45aac13c13b4a",
-    "kind": "AI-generated image/material"
-  },
-  {
-    "file": "assets/dragon_castle_trial_v1.png",
-    "bytes": 1914403,
+    "asset": "chinese_trial_v1.png",
     "sha256": "9e604583edb16bc0154002cf106baf59b3e935397913757bfd5318f76a5e2529",
-    "kind": "AI-generated image/material"
+    "bytes": 1914403
   },
   {
-    "file": "assets/dragon_consolidate_step_v1.png",
-    "bytes": 2955790,
-    "sha256": "091632dffff5f165af548b3af5eba0faa5974994f755593ca10e531ae98cbd54",
-    "kind": "AI-generated image/material"
+    "asset": "chinese_product_neutral_v2.png",
+    "sha256": "bcf06568f5a93aefb409d83fc12c0070748c33a4ece2edc49388c465a64799dd",
+    "bytes": 2155606
   },
   {
-    "file": "assets/dragon_placement_step_v1.png",
-    "bytes": 2508401,
-    "sha256": "b3fb4ee14d712547b035c2fb75cc08b6f94378cccf70ce7242fa5552f517161d",
-    "kind": "AI-generated image/material"
+    "asset": "chinese_board_overview_en_v1.png",
+    "sha256": "28d90f8c1e5ff93254cb5b1044d30f0684301ee2900cb988cfb5f61f7293e1b2",
+    "bytes": 2431576
   },
   {
-    "file": "assets/dragon_rule_groups.png",
-    "bytes": 375330,
-    "sha256": "a1d9c65864116eff903e9b5f34e25fb7010cf8846021f1c13882a89d4dca1e0f",
-    "kind": "official rulebook reference capture"
+    "asset": "chinese_scoring_v1.png",
+    "sha256": "91b46b7f6fd7d7b32fe87f0a91a189e8ec49afbff3da01aef9c45aac13c13b4a",
+    "bytes": 2828931
   },
   {
-    "file": "assets/dragon_rule_tiles.png",
-    "bytes": 103114,
-    "sha256": "67267ebc122eb8e6cef1e606e27c662b79364e8254ce7778864e4c126433f65a",
-    "kind": "official rulebook reference capture"
+    "asset": "portuguese_pattern_step_v1.png",
+    "sha256": "17cf1635c51f4727a13cc273db0a12847314d19ee7274f2bd8e5bf1f11e9bd5c",
+    "bytes": 2229046
   },
   {
-    "file": "assets/dragon_shrines_step_v1.png",
-    "bytes": 2380767,
-    "sha256": "fef1142b40b5b9439d613841da9b7bb77817a2b937302b346ec72017f9279b45",
-    "kind": "AI-generated image/material"
+    "asset": "chinese_board_overview_zh_v1.png",
+    "sha256": "69ea0aa935e046223baf23eeaacbfca21a42006af8981aba1c7e7365047c9363",
+    "bytes": 2235298
   },
   {
-    "file": "assets/dragon_tile_texture.png",
-    "bytes": 1844914,
+    "asset": "portuguese_center_step_v1.png",
+    "sha256": "854e630d5ded21b0fef98359217c5b94fdac8b4f9c116c77229e50e70c14c0ca",
+    "bytes": 2108615
+  },
+  {
+    "asset": "portuguese_product_neutral_v2.png",
+    "sha256": "e620d0facf07ca964180c43442eaead05391a14e10b4563d7ada6bcc785dafef",
+    "bytes": 2477614
+  },
+  {
+    "asset": "portuguese_tile_texture.png",
+    "sha256": "2a87b71bdcd66e51a6d379931e34a0a63ca5b64e9b463b981961564460bade5b",
+    "bytes": 1714976
+  },
+  {
+    "asset": "portuguese_factory_step_v1.png",
+    "sha256": "d94acd7742f97a37a599cf9d202bc6c35106aa0c68c6b4155d9f9295420e3464",
+    "bytes": 2147926
+  },
+  {
+    "asset": "chinese_available_step_v1.png",
+    "sha256": "21faf799ee90b63ef41a219cad07a78881abddd9638d438640770e805bd81928",
+    "bytes": 2907857
+  },
+  {
+    "asset": "portuguese_scoring_neutral_v2.png",
+    "sha256": "7d2ce398df889236cec210bd19d2cd6c7ab3c8cb6f5a21bdf9dd6231797fefc9",
+    "bytes": 2732484
+  },
+  {
+    "asset": "chinese_tile_texture.png",
     "sha256": "b818eb673475ce50004e6783608edbcbade5f625267dbbb896fcdbb695f64dee",
-    "kind": "AI-generated image/material"
+    "bytes": 1844914
+  },
+  {
+    "asset": "chinese_consolidate_step_v1.png",
+    "sha256": "091632dffff5f165af548b3af5eba0faa5974994f755593ca10e531ae98cbd54",
+    "bytes": 2955790
+  },
+  {
+    "asset": "portuguese_board_overview_zh_neutral_v2.png",
+    "sha256": "21f6ab5004927719f055c2ec67aa21693e33f87189f0b907b868e44e8e3fb2f0",
+    "bytes": 1955224
+  },
+  {
+    "asset": "chinese_shrines_step_v1.png",
+    "sha256": "fef1142b40b5b9439d613841da9b7bb77817a2b937302b346ec72017f9279b45",
+    "bytes": 2380767
+  },
+  {
+    "asset": "chinese_placement_step_v1.png",
+    "sha256": "b3fb4ee14d712547b035c2fb75cc08b6f94378cccf70ce7242fa5552f517161d",
+    "bytes": 2508401
+  },
+  {
+    "asset": "chinese_actions_step_v1.png",
+    "sha256": "e7e0365ea1672d39db5fc0d58126820cd23587e468b0757c60b3f642b780d0a9",
+    "bytes": 2390608
   }
 ]
