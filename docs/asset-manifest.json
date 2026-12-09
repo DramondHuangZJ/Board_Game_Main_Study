@@ -2,106 +2,148 @@
   {
     "asset": "portuguese_trial_v1.png",
     "sha256": "9b3a75cd3d053b3bc0c616da1f312666d39c05b1899fb55af3b177db3c9bc9f3",
-    "bytes": 2556694
+    "bytes": 2556694,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "portuguese_board_overview_en_neutral_v2.png",
     "sha256": "85d2a29f4f658949809caf3e09adb6d89c4bc3f4fca3ae89bcc1080e482aa8cd",
-    "bytes": 1996476
+    "bytes": 1996476,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "portuguese_wall_step_neutral_v2.png",
     "sha256": "2b4da3cb85cb0c7d8fc4345ec4e2e29970955f6b0727d5bb3b435f0ecf391859",
-    "bytes": 2677792
+    "bytes": 2677792,
+    "width": 1774,
+    "height": 887
   },
   {
     "asset": "chinese_trial_v1.png",
     "sha256": "9e604583edb16bc0154002cf106baf59b3e935397913757bfd5318f76a5e2529",
-    "bytes": 1914403
+    "bytes": 1914403,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "chinese_product_neutral_v2.png",
     "sha256": "bcf06568f5a93aefb409d83fc12c0070748c33a4ece2edc49388c465a64799dd",
-    "bytes": 2155606
+    "bytes": 2155606,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "chinese_board_overview_en_v1.png",
     "sha256": "28d90f8c1e5ff93254cb5b1044d30f0684301ee2900cb988cfb5f61f7293e1b2",
-    "bytes": 2431576
+    "bytes": 2431576,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "chinese_scoring_v1.png",
     "sha256": "91b46b7f6fd7d7b32fe87f0a91a189e8ec49afbff3da01aef9c45aac13c13b4a",
-    "bytes": 2828931
+    "bytes": 2828931,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "portuguese_pattern_step_v1.png",
     "sha256": "17cf1635c51f4727a13cc273db0a12847314d19ee7274f2bd8e5bf1f11e9bd5c",
-    "bytes": 2229046
+    "bytes": 2229046,
+    "width": 1920,
+    "height": 819
   },
   {
     "asset": "chinese_board_overview_zh_v1.png",
     "sha256": "69ea0aa935e046223baf23eeaacbfca21a42006af8981aba1c7e7365047c9363",
-    "bytes": 2235298
+    "bytes": 2235298,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "portuguese_center_step_v1.png",
     "sha256": "854e630d5ded21b0fef98359217c5b94fdac8b4f9c116c77229e50e70c14c0ca",
-    "bytes": 2108615
+    "bytes": 2108615,
+    "width": 1752,
+    "height": 897
   },
   {
     "asset": "portuguese_product_neutral_v2.png",
     "sha256": "e620d0facf07ca964180c43442eaead05391a14e10b4563d7ada6bcc785dafef",
-    "bytes": 2477614
+    "bytes": 2477614,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "portuguese_tile_texture.png",
     "sha256": "2a87b71bdcd66e51a6d379931e34a0a63ca5b64e9b463b981961564460bade5b",
-    "bytes": 1714976
+    "bytes": 1714976,
+    "width": 1254,
+    "height": 1254
   },
   {
     "asset": "portuguese_factory_step_v1.png",
     "sha256": "d94acd7742f97a37a599cf9d202bc6c35106aa0c68c6b4155d9f9295420e3464",
-    "bytes": 2147926
+    "bytes": 2147926,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "chinese_available_step_v1.png",
     "sha256": "21faf799ee90b63ef41a219cad07a78881abddd9638d438640770e805bd81928",
-    "bytes": 2907857
+    "bytes": 2907857,
+    "width": 1774,
+    "height": 887
   },
   {
     "asset": "portuguese_scoring_neutral_v2.png",
     "sha256": "7d2ce398df889236cec210bd19d2cd6c7ab3c8cb6f5a21bdf9dd6231797fefc9",
-    "bytes": 2732484
+    "bytes": 2732484,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "chinese_tile_texture.png",
     "sha256": "b818eb673475ce50004e6783608edbcbade5f625267dbbb896fcdbb695f64dee",
-    "bytes": 1844914
+    "bytes": 1844914,
+    "width": 1086,
+    "height": 1448
   },
   {
     "asset": "chinese_consolidate_step_v1.png",
     "sha256": "091632dffff5f165af548b3af5eba0faa5974994f755593ca10e531ae98cbd54",
-    "bytes": 2955790
+    "bytes": 2955790,
+    "width": 1774,
+    "height": 887
   },
   {
     "asset": "portuguese_board_overview_zh_neutral_v2.png",
     "sha256": "21f6ab5004927719f055c2ec67aa21693e33f87189f0b907b868e44e8e3fb2f0",
-    "bytes": 1955224
+    "bytes": 1955224,
+    "width": 1536,
+    "height": 1024
   },
   {
     "asset": "chinese_shrines_step_v1.png",
     "sha256": "fef1142b40b5b9439d613841da9b7bb77817a2b937302b346ec72017f9279b45",
-    "bytes": 2380767
+    "bytes": 2380767,
+    "width": 2172,
+    "height": 724
   },
   {
     "asset": "chinese_placement_step_v1.png",
     "sha256": "b3fb4ee14d712547b035c2fb75cc08b6f94378cccf70ce7242fa5552f517161d",
-    "bytes": 2508401
+    "bytes": 2508401,
+    "width": 1244,
+    "height": 1265
   },
   {
     "asset": "chinese_actions_step_v1.png",
     "sha256": "e7e0365ea1672d39db5fc0d58126820cd23587e468b0757c60b3f642b780d0a9",
-    "bytes": 2390608
+    "bytes": 2390608,
+    "width": 1774,
+    "height": 887
   }
 ]

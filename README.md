@@ -1,6 +1,6 @@
 # Board Game Main Study — interactive development preview
 
-A **separate application and repository** for interactive Dragon Castle and Azul encounters, in English and Simplified Chinese. The pilot application is unchanged. This first version focuses on gameplay; it does **not** implement randomized AI-support/no-AI treatments or claim readiness for recruitment.
+A **separate application and repository** for interactive Chinese game and Portuguese game encounters, in English and Simplified Chinese. The pilot application is unchanged. This first version focuses on gameplay; it does **not** implement randomized AI-support/no-AI treatments or claim readiness for recruitment.
 
 ## Run locally
 
@@ -23,9 +23,9 @@ Click tiles and destinations on the interactive board, then confirm the move. Te
 
 ### Short encounter scope
 
-These are **shortened study encounters, not complete retail implementations**. Default exposure: six participant turns per game; Azul additionally requires at least one completed drafting/wall-scoring round. Participants may continue after the target. Dragon Castle uses a disclosed 8×8 / 6×6 / 4×4 custom practice castle (116 tiles), full 8×8 personal realms, exact-pair collection, alternative actions, legal placement, mandatory consolidation, shrine limits and height scores. The countdown/final-round system is taught in the lesson but is not played in this short encounter. If the castle empties, the encounter ends. Shrine values shown in review are provisional end-game values, not awarded immediately.
+These are **shortened study encounters, not complete retail implementations**. Default exposure: six participant turns per game; Portuguese game additionally requires at least one completed drafting/wall-scoring round. Participants may continue after the target. Chinese game uses a disclosed 8×8 / 6×6 / 4×4 custom practice castle (116 tiles), full 8×8 personal realms, exact-pair collection, alternative actions, legal placement, mandatory consolidation, shrine limits and height scores. The countdown/final-round system is taught in the lesson but is not played in this short encounter. If the castle empties, the encounter ends. Shrine values shown in review are provisional end-game values, not awarded immediately.
 
-Azul uses five four-tile factories, the shared center and first-player marker, one-color drafting, pattern lines, overflow, wall scoring, floor penalties, round refills and game-end bonuses if a full wall row is reached. The first player begins round one; later starter order follows the marker. A short encounter can finish before a retail game's end; current scores are not a full-game win/loss outcome.
+Portuguese game uses five four-tile factories, the shared center and first-player marker, one-color drafting, pattern lines, overflow, wall scoring, floor penalties, round refills and game-end bonuses if a full wall row is reached. The first player begins round one; later starter order follows the marker. A short encounter can finish before a retail game's end; current scores are not a full-game win/loss outcome.
 
 AI-generated component **materials** are reused under exact code-rendered symbols/colors and accessible labels. Letter/number codes on Dragon tiles preserve type/symbol identity; this is a digital learning representation, not an exact commercial artwork reproduction.
 
@@ -51,3 +51,5 @@ The last command requires the local server and creates test sessions using the r
 GitHub: https://github.com/DramondHuangZJ/Board_Game_Main_Study (private). Branch `main`; file `app.py`; Python 3.12. Full entrypoint URL: https://github.com/DramondHuangZJ/Board_Game_Main_Study/blob/main/app.py . Streamlit must have access to this private repository. Use `PILOT_MODE="preview"`; set `PILOT_PUBLIC_URL` to the eventual deployment URL. No deployment is claimed; the user requested local testing and will deploy later.
 
 Community Cloud's local disk is not approved durable storage for real study data. Before recruitment, approve the protocol/stimuli, exact exposure/starting layout, computer policy, real survey URLs/returns, Chinese translation, ethics/contact/retention details, and persistent storage. See `docs/RESEARCH_DECISIONS.md`. Collection mode is intentionally blocked until these checks, including `gameplay_approved`, are configured.
+
+Participant presentation uses neutral labels and logo-free AI illustrations. Small image captions and branded source-figure panels are removed. See docs/NEUTRAL_PRESENTATION.md for retained internal IDs and source provenance.

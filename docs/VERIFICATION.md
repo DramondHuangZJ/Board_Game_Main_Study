@@ -1,3 +1,13 @@
+# Neutral labels, images and caption removal · 9 December 2026
+
+Visible labels are Chinese game / 中国游戏 and Portuguese game / 葡萄牙游戏. Six built-in imagegen edits removed commercial wordmarks, publisher logos/credits and branded board titles. New images were inspected visually and OCR-checked; instructional labels and numeric game details remain. All image captions are removed at the shared renderer, branded official figure panels and external rulebook buttons are no longer shown, and original branded illustrations/screenshots are retired to an ignored local archive. Source attribution and stable internal IDs remain in research records; Git history is not rewritten.
+
+11 Python tests pass, including fresh English and Chinese end-to-end assertions rejecting the original game names in visible titles, headings, text and captions. Both languages passed real local Streamlit sessions with interactive moves, component texture delivery, Previous/Return, completion and resume. Four JavaScript board-control tests also pass. Main-study hosted deployment is not claimed.
+
+Current names/images are versioned separately from older participant sessions. Earlier sessions open the material-version notice and must start a fresh preview. No data migration or response-key change was made. Browser visual control was not used for this release; validation combines direct edited-image inspection, OCR, automated UI tests and running-server protocol checks. This presentation update does not establish rights clearance for the underlying art/materials.
+
+---
+
 # Local verification — 29 November 2026
 
 The main study is a separate repository, `DramondHuangZJ/Board_Game_Main_Study`, branch `main`. The user requested local testing and will deploy Streamlit later. No hosted deployment or hosted verification is claimed.
