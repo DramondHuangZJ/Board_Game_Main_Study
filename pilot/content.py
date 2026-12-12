@@ -5,8 +5,8 @@ from pathlib import Path
 from urllib.parse import urlsplit, urlunsplit, parse_qsl, urlencode
 ROOT=Path(__file__).resolve().parents[1]
 GAMES=json.loads((ROOT/'config/games.json').read_text())
-APP_VERSION='REV002-main-0.2.0'
-PROTOCOL_VERSION='main-interactive-encounters-1'
+APP_VERSION='main-0.3.0-ai-tutor'
+PROTOCOL_VERSION='main-ai-access-1'
 
 def reload_materials():
     """Refresh config on reruns while preserving shared references in storage/scoring."""
@@ -34,11 +34,14 @@ def score_answers(game,kind,answers):
         scored.append((q['code'],a,int(a==q['answer']),q['rule_ref']))
     return scored
 
-def questionnaire_url(base,pid,game,position,order,language,return_url,questionnaire_version="external-unconfigured"):
+def questionnaire_url(base,pid,game,position,order,language,return_url,questionnaire_version="external-unconfigured",ai_group=None):
     parsed=urlsplit(base)
     if parsed.scheme!='https' or not parsed.netloc or parsed.username or parsed.password:
         raise ValueError('External questionnaire URL must be HTTPS without embedded credentials.')
-    reserved={'participant_id','game_id','game_position','assigned_order','language','return_url','stimulus_version','rules_version','protocol_version','questionnaire_version'}
+    reserved={'participant_id','game_id','game_position','assigned_order','language','return_url','stimulus_version','rules_version','protocol_version','questionnaire_version','ai_group'}
     pairs=[(k,v) for k,v in parse_qsl(parsed.query,keep_blank_values=True) if k not in reserved]
     pairs += list(dict(participant_id=pid,game_id=public(game),game_position=position,assigned_order=public(','.join(order)),language=language,return_url=return_url,stimulus_version=GAMES[game]['stimulus_version'],rules_version=GAMES[game]['rules_version'],protocol_version=PROTOCOL_VERSION,questionnaire_version=questionnaire_version).items())
+    if ai_group is not None:
+        if ai_group not in (0,1):raise ValueError('Invalid AI group')
+        pairs.append(('ai_group',str(ai_group)))
     return urlunsplit((parsed.scheme,parsed.netloc,parsed.path,urlencode(pairs),parsed.fragment))

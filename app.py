@@ -14,7 +14,7 @@ refresh_runtime()
 
 from pilot.content import GAMES,ROOT,APP_VERSION,text,pages,questionnaire_url,reload_materials
 from pilot.storage import Store,StaleStep
-from pilot import gameplay
+from pilot import gameplay,tutor
 from pilot.labels import public
 from pilot.analysis import report,export_zip,frame
 from pilot.settings import STUDY,collection_blockers,reload_study,truth
@@ -58,6 +58,14 @@ def advance(expected,answers=None):
     except (ValueError,StaleStep) as e:
         st.session_state['validation_error']=str(e) if LANG=='en' else '提交未保存。请检查回答；若该步骤已保存，请刷新后继续。'
         return
+
+def start_session(language,forced_ai):
+    forced=None
+    if MODE=='preview' and setting('PILOT_TEST_ORDER'):
+        forced=tuple(setting('PILOT_TEST_ORDER').split(','))
+    pid,resume=STORE.start(language,MODE=='preview',forced,forced_ai=forced_ai)
+    st.session_state.participant_id=pid;st.session_state.resume_token=resume
+    st.query_params['resume']=resume
 
 def next_button(stage,label=None):
     st.button(label or tr('Continue','继续'),type='primary',width='stretch',on_click=advance,args=(stage,))
@@ -117,6 +125,45 @@ def render_play(stage,gid,p):
         next_button(stage,tr('Continue to comprehension questions','继续理解题') if REVIEWING or gameplay.ready(state) else tr('Skip encounter for quick review','快速审阅：跳过体验'))
     else:st.info(tr('Keep playing to reach the encounter target. Your moves are saved automatically.','请继续游戏以达到体验目标；每步操作均自动保存。'))
 
+def render_tutor(gid,p):
+    if not truth(setting('AI_HELPER_ENABLED','false')) or not STORE.tutor_allowed(p['participant_id'],gid):return
+    arm=STORE.ai_assignment(p['participant_id'])
+    if not arm or not arm['ai_group']:return
+    with st.expander(tr('AI game coach','AI游戏教练'),expanded=False):
+        st.write(tr('Ask about rules or learning strategies. The coach can explain your visible board, but cannot make moves or help with scored questions.','可询问规则与学习策略。教练能解释可见棋盘，但不会替您操作，也不协助回答计分题。'))
+        st.caption(tr('Your questions and a limited public-board summary are sent to DeepSeek. Do not enter personal information. Chat is saved for the study; replies may be mistaken.','您的问题与有限的公开棋盘摘要将发送至DeepSeek。请勿输入个人信息。对话会为研究保存；回答可能出错。'))
+        for turn in STORE.tutor_history(p['participant_id'],gid):
+            with st.chat_message('user'):st.text(turn['question'])
+            with st.chat_message('assistant',avatar='🤖'):
+                st.text(turn['answer'])
+                if turn['board_revision'] is not None:
+                    st.caption(tr(f"Board revision {turn['board_revision']} at the time of this reply.",f"此回答依据当时第{turn['board_revision']}版棋盘。"))
+                ids=json.loads(turn['source_ids'])
+                docs={c['id']:c for c in tutor.knowledge(gid,LANG)}
+                st.caption(tr('Knowledge sources: ','知识依据：')+' · '.join(i+' '+docs.get(i,{}).get('title','') for i in ids))
+        key=setting('DEEPSEEK_API_KEY')
+        if not key:
+            st.info(tr('AI preview is waiting for the researcher to configure the API key. Gameplay remains available.','AI预览正在等待研究者配置API密钥；游戏仍可正常体验。'))
+            return
+        with st.form('tutor_chat',clear_on_submit=True):
+            question=st.text_input(tr('Your question','您的问题'),max_chars=1200,key='tutor_question')
+            submitted=st.form_submit_button(tr('Ask the coach','询问教练'),key='ask_tutor')
+        if submitted:
+            try:
+                with st.spinner(tr('The coach is checking the rules…','教练正在核对规则……')):
+                    tutor.ask(STORE,p['participant_id'],gid,question,key,enabled=True,model=setting('DEEPSEEK_MODEL',tutor.DEFAULT_MODEL))
+                st.rerun()
+            except tutor.TutorError as e:
+                errors={
+                    'question_length':tr('Please enter a question of 1–1200 characters.','请输入1至1200字的问题。'),
+                    'cooldown':tr('Please wait a few seconds before asking again.','请稍候几秒再提问。'),
+                    'quota':tr('The coaching question limit for this game has been reached. You can continue playing.','本游戏的教练提问次数已用完，仍可继续游戏。'),
+                    'board_changed':tr('The board changed while the coach was replying. Please ask again about the current board.','教练回复时棋盘已改变，请根据当前棋盘重新提问。'),
+                    'busy':tr('A question is already being processed.','已有问题正在处理中。'),
+                    'authentication':tr('The researcher needs to check the API key configuration.','研究者需要检查API密钥配置。'),
+                    'balance':tr('The researcher needs to check the API account balance.','研究者需要检查API账户余额。')}
+                st.warning(errors.get(str(e),tr('The coach could not return a reply with valid source references. Please try again later; your game is unaffected.','教练暂时无法返回带有效依据的回答，请稍后重试；您的游戏不受影响。')))
+
 def admin():
     st.title('Researcher dashboard')
     configured=setting('PILOT_ADMIN_PASSWORD')
@@ -145,13 +192,16 @@ def admin():
     for title,key in [('Comprehension by game','quiz_by_game'),('Comprehension by item','quiz_by_item'),('Missing task responses','missing'),('Paired task diagnostics','paired_diagnostics')]:
         st.subheader(title);st.dataframe(pd.DataFrame(r[key]),width='stretch')
     st.info(r['bounds_note']);st.info(r['external_note'])
+    st.subheader('AI access assignments')
+    st.dataframe(frame(STORE,'ai_assignments',include),width='stretch')
+    st.caption('Assigned access differs from actual use. Export tutor_requests for usage, outages, sources and version metadata.')
     st.subheader('Exports')
     incomplete=st.checkbox('Include unfinished sessions in export',value=False)
     st.download_button('Download normalized CSV bundle',export_zip(STORE,include,not incomplete),file_name='pilot_task_export.zip',mime='application/zip',type='primary')
     st.caption('Task records contain no scale ratings. Join the external game-level questionnaire export by participant_id and game_id using admin.py merge-external.')
     st.json({'app_version':APP_VERSION,'mode':MODE,'collection_blockers':collection_blockers(SETTINGS) if MODE=='collection' else ['Preview mode: test records only.']})
 
-SETTINGS={k:setting(k) for k in ['PILOT_MODE','PILOT_APPROVALS_CONFIRMED','PILOT_STORAGE_APPROVED','PILOT_SURVEY_URL_1','PILOT_SURVEY_URL_2','PILOT_PUBLIC_URL','PILOT_QUESTIONNAIRE_VERSION']}
+SETTINGS={k:setting(k) for k in ['PILOT_MODE','PILOT_APPROVALS_CONFIRMED','PILOT_STORAGE_APPROVED','PILOT_SURVEY_URL_1','PILOT_SURVEY_URL_2','PILOT_PUBLIC_URL','PILOT_QUESTIONNAIRE_VERSION','AI_HELPER_ENABLED','DEEPSEEK_MODEL','DEEPSEEK_API_KEY']}
 MODE=setting('PILOT_MODE','preview')
 QUICK_REVIEW=MODE=='preview' and truth(setting('PILOT_QUICK_REVIEW','true'))
 if MODE not in ('preview','collection'): st.error('PILOT_MODE must be preview or collection.');st.stop()
@@ -201,17 +251,17 @@ if not p:
     with st.container(border=True):
         st.subheader(tr('Before starting','开始之前'))
         st.write(tr('Eligibility, adult confirmation, informed consent and all questionnaires are handled by your external study platform. Begin here only after that platform has confirmed your eligibility and consent. If you are under 18 or do not agree to participate, please close this page.','资格筛查、年满18岁确认、知情同意及所有问卷均由外部研究平台处理。仅在该平台已确认您的资格与同意后，才开始此处活动。若未满18岁或不同意参与，请关闭本页面。'))
+        if truth(setting('AI_HELPER_ENABLED','false')):
+            st.write(tr('Some participants are assigned an optional AI coach during learning and play. If you use it, your questions and public-board information are processed by DeepSeek and chat is recorded for this study. Eligibility and consent information on the external platform must cover this processing.','部分参与者会被分配到可选AI教练，在学习和游戏时使用。使用时，您的问题及公开棋盘信息会交由DeepSeek处理，并保存对话用于本研究；外部平台的知情同意说明须涵盖此处理。'))
         st.write(tr('Participation is voluntary. This site saves anonymous task responses and elapsed page times as you proceed. It does not ask for your name or email. You may leave before finishing, or use “Withdraw” to delete saved website answers before final submission. External-platform withdrawal follows that platform’s study information.','参与完全自愿。本网站会逐步保存匿名任务回答和页面经过时间，不询问姓名或邮箱。您可在完成前离开，或在最终提交前使用“撤回”删除已保存的网站回答。外部平台的撤回按其研究说明处理。'))
     contact=STUDY['research_contact'] or tr('[Research contact pending confirmation]','[研究联系信息待确认]')
     st.caption(contact)
     st.caption(tr('Preview uses AI-generated product renderings, an experimental price placeholder. These materials are not approved for recruitment yet.','预览使用AI生成的产品展示图、暂定实验价格；材料尚未获准用于正式招募。'))
-    if st.button(tr('Start preview' if MODE=='preview' else 'Start the game activities','开始预览' if MODE=='preview' else '开始游戏活动'),type='primary',width='stretch'):
-        forced=None
-        if MODE=='preview' and setting('PILOT_TEST_ORDER'):
-            forced=tuple(setting('PILOT_TEST_ORDER').split(','))
-        pid,resume=STORE.start(LANG,MODE=='preview',forced)
-        st.session_state.participant_id=pid;st.session_state.resume_token=resume
-        st.query_params['resume']=resume;st.rerun()
+    forced_ai=None
+    if MODE=='preview' and truth(setting('AI_HELPER_ENABLED','false')):
+        choice=st.selectbox(tr('Preview group (test only)','预览组别（仅测试）'),[tr('Random assignment','随机分组'),tr('AI helper group','AI助手组'),tr('No-AI control group','无AI对照组')],key='preview_ai_group')
+        forced_ai=None if choice==tr('Random assignment','随机分组') else int(choice==tr('AI helper group','AI助手组'))
+    st.button(tr('Start preview' if MODE=='preview' else 'Start the game activities','开始预览' if MODE=='preview' else '开始游戏活动'),type='primary',width='stretch',on_click=start_session,args=(LANG,forced_ai))
     st.stop()
 
 order=(p['first_game'],p['second_game']);sequence=pages(order)
@@ -240,6 +290,7 @@ if gid:
     game=GAMES[gid];position=order.index(gid)+1
     st.caption(tr(f'GAME {position} OF 2',f'游戏{position}／2'))
     st.title(text(game['title'],LANG))
+    if not REVIEWING and kind in ('learn','play'):render_tutor(gid,p)
 
 with st.empty().container():
     if kind=='play':
@@ -309,11 +360,11 @@ with st.empty().container():
         else:
             base=setting(f'PILOT_SURVEY_URL_{position}')
             STORE.prepare_handoff(p['participant_id'],gid,bool(base),setting('PILOT_QUESTIONNAIRE_VERSION','external-unconfigured'))
-            public=setting('PILOT_PUBLIC_URL','http://localhost:8503').rstrip('/')
-            return_url=public+'/?'+urlencode({'resume':st.session_state.resume_token})
+            public_url=setting('PILOT_PUBLIC_URL','http://localhost:8503').rstrip('/')
+            return_url=public_url+'/?'+urlencode({'resume':st.session_state.resume_token})
             if base:
                 try:
-                    url=questionnaire_url(base,p['participant_id'],gid,position,order,LANG,return_url,setting('PILOT_QUESTIONNAIRE_VERSION','external-unconfigured'))
+                    url=questionnaire_url(base,p['participant_id'],gid,position,order,LANG,return_url,setting('PILOT_QUESTIONNAIRE_VERSION','external-unconfigured'),ai_group=STORE.ai_assignment(p['participant_id'])['ai_group'])
                     st.link_button(tr('Open questionnaire in a new tab','在新标签页打开问卷'),url,type='primary',width='stretch')
                 except ValueError as e: st.error(str(e));st.stop()
                 st.code(p['participant_id'],language=None)

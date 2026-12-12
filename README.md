@@ -1,6 +1,6 @@
 # Board Game Main Study — interactive development preview
 
-A **separate application and repository** for interactive Chinese game and Portuguese game encounters, in English and Simplified Chinese. The pilot application is unchanged. This first version focuses on gameplay; it does **not** implement randomized AI-support/no-AI treatments or claim readiness for recruitment.
+A **separate application and repository** for interactive Chinese game and Portuguese game encounters, in English and Simplified Chinese. The pilot application is unchanged. It includes an optional DeepSeek coach with saved AI/no-AI assignments. It remains a development preview, not approved for recruitment. See [AI helper setup](docs/AI_HELPER_SETUP.md).
 
 ## Run locally
 
@@ -19,7 +19,7 @@ The environment is already prepared on this computer. Open http://127.0.0.1:8503
 
 Counterbalanced game order → illustrated product/rules → interactive encounter → five comprehension questions → external questionnaire → second game → debrief. Quick review is enabled only in preview and can skip encounter/question completion; turn it off with `PILOT_QUICK_REVIEW=false` for a compulsory walkthrough. Saved pages can be reviewed with Previous/Return controls. Only confirmed game moves are durable; unconfirmed board selections are not saved.
 
-Click tiles and destinations on the interactive board, then confirm the move. Text controls in the accessibility expander operate the same server-side engine. The computer uses deterministic rules, not an LLM or an experimental AI-assistance treatment. Its moves are automatic; scores and public board states update after each move.
+Click tiles and destinations on the interactive board, then confirm the move. Text controls in the accessibility expander operate the same server-side engine. The computer opponent uses deterministic rules. Separately, assigned AI participants can use a bilingual, read-only DeepSeek coach on the rules and play pages when configured. Its moves are automatic; scores and public board states update after each move.
 
 ### Short encounter scope
 
@@ -27,13 +27,13 @@ These are **shortened study encounters, not complete retail implementations**. D
 
 Portuguese game uses five four-tile factories, the shared center and first-player marker, one-color drafting, pattern lines, overflow, wall scoring, floor penalties, round refills and game-end bonuses if a full wall row is reached. The first player begins round one; later starter order follows the marker. A short encounter can finish before a retail game's end; current scores are not a full-game win/loss outcome.
 
-AI-generated component **materials** are reused under exact code-rendered symbols/colors and accessible labels. Letter/number codes on Dragon tiles preserve type/symbol identity; this is a digital learning representation, not an exact commercial artwork reproduction.
+AI-generated component **materials** are reused under exact code-rendered symbols/colors and accessible labels. Letter/number codes on Chinese-game tiles preserve type/symbol identity; this is a digital learning representation, not an exact commercial artwork reproduction.
 
 ## Architecture and data
 
 `app.py`: bilingual flow, component host, accessible controls and protected researcher dashboard. `game_component/index.html`: buildless, responsive, keyboard-operable HTML/JS board with Streamlit's component bridge. `pilot/gameplay.py`: pure deterministic rules. `pilot/storage.py`: private SQLite transactions, stable randomized order, opaque resume capability, move revisions and stale/double-submit prevention. `play_states` contains current JSON board states; `play_events` contains accepted actions, revisions, state hashes and timestamps. Existing quiz, handoff and page timing tables remain. Empty legacy trial tables are retained for export compatibility, not presented as gameplay results. `pilot/runtime.py` refreshes changed Python modules together during hot updates.
 
-The local database is `data/pilot.sqlite3`, excluded from Git. Preview records are test-only and excluded from default exports. Resume tokens/cookies are never exported. Withdrawal deletes gameplay states/events as well as other saved answers. Researcher exports: `.venv/bin/python admin.py --include-tests export --output exports/review.zip`. Set `PILOT_ADMIN_PASSWORD` for the protected `?researcher=1` dashboard. No real credentials are included.
+The local database is `data/pilot.sqlite3`, excluded from Git. Preview records are test-only and excluded from default exports. Resume tokens/cookies are never exported. Withdrawal deletes gameplay states/events, tutor chat and AI assignments as well as other saved answers. AI assignments and usage/source/version metadata are included in protected research exports. Researcher exports: `.venv/bin/python admin.py --include-tests export --output exports/review.zip`. Set `PILOT_ADMIN_PASSWORD` for the protected `?researcher=1` dashboard. No real credentials are included.
 
 ## Validation
 
@@ -42,18 +42,24 @@ The local database is `data/pilot.sqlite3`, excluded from Git. Preview records a
 npm ci --cache .npm-cache --ignore-scripts
 npm test
 .venv/bin/python research/verify_local.py
+# With AI_HELPER_ENABLED=true (no paid requests):
+.venv/bin/python research/verify_tutor_local.py
 ```
 
-The last command requires the local server and creates test sessions using the real Streamlit WebSocket/custom-component protocol. It plays both games through the encounter targets in both languages, checks component texture delivery, Previous/Return, completion and resume. Browser control was unavailable; DOM interaction tests and server protocol tests are distinct from a visual browser review.
+The server checks require a local server and create test-only sessions. verify_local.py plays both games through their targets in both languages, checks texture delivery, Previous/Return, completion and resume. verify_tutor_local.py checks AI/control access without calling DeepSeek. A desktop Chrome check also confirmed the AI panel and missing-key state; no live provider response has been verified.
 
 ## Deploy later
 
-GitHub: https://github.com/DramondHuangZJ/Board_Game_Main_Study (private). Branch `main`; file `app.py`; Python 3.12. Full entrypoint URL: https://github.com/DramondHuangZJ/Board_Game_Main_Study/blob/main/app.py . Streamlit must have access to this private repository. Use `PILOT_MODE="preview"`; set `PILOT_PUBLIC_URL` to the eventual deployment URL. No deployment is claimed; the user requested local testing and will deploy later.
+GitHub: https://github.com/DramondHuangZJ/Board_Game_Main_Study (public). Branch `main`; file `app.py`; Python 3.12. Full entrypoint URL: https://github.com/DramondHuangZJ/Board_Game_Main_Study/blob/main/app.py . Deploy from this public repository; keep the API key in Streamlit Secrets. Use `PILOT_MODE="preview"`; set `PILOT_PUBLIC_URL` to the eventual deployment URL. No deployment is claimed; the user requested local testing and will deploy later.
 
-Community Cloud's local disk is not approved durable storage for real study data. Before recruitment, approve the protocol/stimuli, exact exposure/starting layout, computer policy, real survey URLs/returns, Chinese translation, ethics/contact/retention details, and persistent storage. See `docs/RESEARCH_DECISIONS.md`. Collection mode is intentionally blocked until these checks, including `gameplay_approved`, are configured.
+Community Cloud's local disk is not approved durable storage for real study data. Before recruitment, approve the protocol/stimuli, exact exposure/starting layout, computer policy, real survey URLs/returns, Chinese translation, ethics/contact/retention details, and persistent storage. See `docs/RESEARCH_DECISIONS.md`. Collection mode is intentionally blocked until these checks, including gameplay and AI protocol/transfer/knowledge approvals, are configured.
 
 Participant presentation uses neutral labels and logo-free AI illustrations. Small image captions and branded source-figure panels are removed. See docs/NEUTRAL_PRESENTATION.md for retained internal IDs and source provenance.
 
 ## REV-002 survey and export compatibility
 
 The public game_id is exactly `Chinese game` or `Portuguese game` in both languages. The order field uses the same English labels. Use these values in the survey export alongside participant_id. Earlier private database keys are accepted on import and normalised before duplicate checks. Existing SQLite data stay in place. The paired diagnostic mean_portuguese_minus_chinese compares two game packages. It does not estimate a causal effect of culture.
+
+## AI helper
+
+Add `AI_HELPER_ENABLED=true`, your private `DEEPSEEK_API_KEY` and `DEEPSEEK_MODEL="deepseek-flash"` to `.streamlit/secrets.toml`. Restart Streamlit and start a fresh AI preview session. Do not commit or paste the key into chat. Run `.venv/bin/python research/check_deepseek.py` for an offline configuration check, then add `--live` for one paid provider test. Full instructions, knowledge editing and bilingual evaluation: [docs/AI_HELPER_SETUP.md](docs/AI_HELPER_SETUP.md).

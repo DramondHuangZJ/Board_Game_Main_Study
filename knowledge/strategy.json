@@ -1,0 +1,12 @@
+{
+ "dragon_castle":[
+ {"id":"CN-T1","title":{"en":"Build coherent groups","zh":"规划同类牌组"},"body":{"en":"Try to place same-type face-up tiles edge-adjacent to work toward four. Their numbers can differ. Do not cover face-up tiles. This is a useful heuristic, not a required move.","zh":"可将同类正面牌按边相邻放置，争取至少四块成组，数字可不同。不可覆盖正面牌。这是可选策略，不是必须执行的规则。"}},
+ {"id":"CN-T2","title":{"en":"Prepare height before a shrine","zh":"先准备高度再建神龛"},"body":{"en":"Face-down foundations allow later stacking. A built shrine blocks more stacking on that cell, so consider future height before building. Holding a shrine is allowed, but missed immediate build opportunities cannot be reclaimed later on old consolidated tiles.","zh":"背面地基可用于后续叠高；已建神龛会阻止该格继续叠牌。建造前可考虑高度。可保留库存神龛，但不能以后再在旧合并牌上补建。"}},
+ {"id":"CN-T3","title":{"en":"Choose between pair and shrine supply","zh":"权衡取一对与补充神龛"},"body":{"en":"An identical pair supplies two tiles, while tile-and-shrine supplies one tile plus a shrine. Check your existing face-up groups and shrine inventory. Neither option is always best; the study's short horizon may favor different choices from a full game.","zh":"取一对获得两块牌，牌块与神龛则获得一块牌和一个库存神龛。可先查看现有牌组和神龛库存。没有始终最优的选项；短体验的选择可能不同于完整游戏。"}}
+ ],
+ "azul":[
+ {"id":"PT-T1","title":{"en":"Match quantity to remaining capacity","zh":"让数量匹配剩余容量"},"body":{"en":"Compare the number of selected-color tiles with empty spaces in a legal pattern line. Overflow costs floor penalties. Taking fewer colors does not mean taking fewer tiles: all chosen-color tiles from that source must be taken.","zh":"比较所选颜色的砖数与合法图案行的剩余格数；溢出会进入地板扣分。取一种颜色并不代表只取一块：该来源的同色砖必须全取。"}},
+ {"id":"PT-T2","title":{"en":"Think about wall connections","zh":"考虑墙面连接"},"body":{"en":"A new wall tile can score more by joining horizontal and vertical runs. Balance this against the risk of an unfinished pattern line or floor overflow. Diagonal contact does not score as a connection. Connections are counted only when the tile actually reaches the wall.","zh":"新墙砖若连接横向或纵向连续组，可获得更多分数，但也需权衡图案行未满或溢出的风险。对角不算连接，只有实际铺墙时才计分。"}},
+ {"id":"PT-T3","title":{"en":"Center marker is a trade-off","zh":"中央标记需要权衡"},"body":{"en":"The first center pick puts the starting marker on your floor but determines next-round start. Consider both its penalty and turn-order benefit. Do not claim a guaranteed advantage; the opponent's future moves and hidden bag tiles are unknown.","zh":"首次从中央取砖会将起始标记放入地板，同时决定下一轮起手。需权衡扣分与顺序优势，不能保证收益；对手后续动作及袋内牌未知。"}}
+ ]
+}

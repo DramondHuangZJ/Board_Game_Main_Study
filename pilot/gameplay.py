@@ -1,6 +1,6 @@
 """Pure deterministic two-player study encounters; all rules validated server-side.
 
-Short encounters use base-game moves, not full retail matches. No AI assistance.
+Short encounters use base-game moves, not full retail matches. The optional AI tutor is separate and cannot modify this engine.
 """
 from copy import deepcopy
 import random

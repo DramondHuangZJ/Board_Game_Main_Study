@@ -5,8 +5,8 @@
       "language": "en",
       "moves": 12,
       "game_turns": {
-        "azul": 6,
-        "dragon_castle": 6
+        "Portuguese game": 6,
+        "Chinese game": 6
       },
       "completed": true,
       "resume": true,
@@ -14,10 +14,10 @@
     },
     {
       "language": "zh",
-      "moves": 14,
+      "moves": 12,
       "game_turns": {
-        "dragon_castle": 6,
-        "azul": 6
+        "Chinese game": 6,
+        "Portuguese game": 6
       },
       "completed": true,
       "resume": true,

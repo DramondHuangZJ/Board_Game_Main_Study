@@ -1,3 +1,14 @@
+# DeepSeek coach · 12 December 2026
+
+Main-study app version `main-0.3.0-ai-tutor`, protocol `main-ai-access-1`. The pilot repository is unchanged. The main app runs locally at http://127.0.0.1:8503; no hosted deployment is claimed.
+
+- 37 Python tests pass, including bilingual mock chat for both games, balanced/stable AI assignment, control/quiz/review gates, hidden-state filtering, malformed responses and outages, concurrent reservations, quota/cooldown, source validation, changed-board rejection, withdrawal during a request, and authoritative survey-group merging. Existing gameplay and export tests pass.
+- Four JavaScript board-control tests pass.
+- Actual local Streamlit WebSocket sessions played both games through six participant turns in each language (including Portuguese wall tiling), checked component textures, Previous/Return, completion and resume. Results: `local-verification.json`.
+- Actual AI/control sessions in both languages verified learn/play availability and quiz/Previous denial, without provider requests: `tutor-local-verification.json`.
+- Chrome showed the Chinese rules page with the expanded AI panel, provider-processing notice and missing-key message, with no application exception. This was a desktop visual check, not a mobile/accessibility audit.
+- The private key is unconfigured. No real DeepSeek call, model teaching-quality validation, paid usage or external-provider storage test is claimed. Mock responses exercise the integration but do not verify model correctness. Sixteen bilingual knowledge/evaluation cases pass offline source-coverage checks. See AI_HELPER_SETUP.md for the live check and human evaluation.
+
 # Neutral labels, images and caption removal · 9 December 2026
 
 Visible labels are Chinese game / 中国游戏 and Portuguese game / 葡萄牙游戏. Six built-in imagegen edits removed commercial wordmarks, publisher logos/credits and branded board titles. New images were inspected visually and OCR-checked; instructional labels and numeric game details remain. All image captions are removed at the shared renderer, branded official figure panels and external rulebook buttons are no longer shown, and original branded illustrations/screenshots are retired to an ignored local archive. Source attribution and stable internal IDs remain in research records; Git history is not rewritten.

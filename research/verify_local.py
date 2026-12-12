@@ -13,6 +13,7 @@ ROOT=Path(__file__).resolve().parents[1]
 import sys
 sys.path.insert(0,str(ROOT))
 from pilot import gameplay
+from pilot.labels import FROM_LABEL,public
 BASE='http://127.0.0.1:8503/'
 class Client:
  def __init__(self):
@@ -78,11 +79,11 @@ def verify():
     assert set(turns)=={'dragon_castle','azul'} and all(n>=6 for n in turns.values())
     query=c.query;c.close();c=Client();c.query=query;c.run()
     assert ('Your website session is complete.' if lang=='en' else '您的网站体验已完成。') in c.text()
-    results.append(dict(language=lang,moves=moves,game_turns=turns,completed=True,resume=True,previous_checks=back_checks))
+    results.append(dict(language=lang,moves=moves,game_turns=public(turns),completed=True,resume=True,previous_checks=back_checks))
     break
    component=next((e.component_instance for e in c.elements if e.HasField('component_instance')),None)
    if component:
-    args=json.loads(component.json_args);state=args['state'];gid=state['game']
+    args=json.loads(component.json_args);state=args['state'];gid=FROM_LABEL.get(state['game'],state['game']);state['game']=gid
     # Exercise the actual custom-component widget callback, not direct database writes.
     if not gameplay.ready(state):
      action=gameplay.example_action(state)
@@ -100,7 +101,7 @@ def verify():
     c.click_label('Return to current step' if lang=='en' else '返回当前步骤');back_checks+=1
    c.click()
   else:raise AssertionError('Local session did not complete')
-  c.close();print(lang,'LOCAL SERVER PASS',turns,flush=True)
+  c.close();print(lang,'LOCAL SERVER PASS',public(turns),flush=True)
  return dict(method='actual local Streamlit WebSocket sessions and custom-component callbacks',sessions=results)
 
 if __name__=='__main__':

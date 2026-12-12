@@ -1,4 +1,4 @@
-"""Transactional local SQLite storage; no questionnaire or personal identifiers."""
+"""Transactional local SQLite storage; questionnaires remain external; free-text chat is private research data."""
 import hashlib
 import json
 import secrets
@@ -7,10 +7,11 @@ from contextlib import contextmanager
 from datetime import datetime, timezone
 from pathlib import Path
 from . import gameplay
+from .tutor import TutorError
 from .content import GAMES, APP_VERSION, PROTOCOL_VERSION, pages, score_answers
 
 ORDERS=(('dragon_castle','azul'),('azul','dragon_castle'))
-TABLES=('participants','assignments','page_timings','trial_responses','comprehension_responses','game_sessions','survey_handoffs','events','play_states','play_events')
+TABLES=('participants','assignments','page_timings','trial_responses','comprehension_responses','game_sessions','survey_handoffs','events','play_states','play_events','ai_assignments','tutor_requests')
 
 def now(): return datetime.now(timezone.utc).isoformat(timespec='milliseconds').replace('+00:00','Z')
 def seconds(start,end=None): return max(0,(datetime.fromisoformat((end or now()).replace('Z','+00:00'))-datetime.fromisoformat(start.replace('Z','+00:00'))).total_seconds())
@@ -74,7 +75,20 @@ class Store:
              revision INTEGER NOT NULL,action_json TEXT NOT NULL,state_hash TEXT NOT NULL,recorded_at TEXT NOT NULL,
              PRIMARY KEY(participant_id,game_id,revision));
             ''')
-            db.execute('PRAGMA user_version=2')
+            db.executescript('''
+            CREATE TABLE IF NOT EXISTS ai_assignments(
+             participant_id TEXT PRIMARY KEY REFERENCES participants(participant_id),
+             ai_group INTEGER NOT NULL CHECK(ai_group IN (0,1)),method TEXT NOT NULL,assigned_at TEXT NOT NULL);
+            CREATE TABLE IF NOT EXISTS tutor_requests(
+             request_id TEXT PRIMARY KEY,participant_id TEXT REFERENCES participants(participant_id),game_id TEXT,
+             stage TEXT NOT NULL,language TEXT NOT NULL,question TEXT NOT NULL,answer TEXT NOT NULL DEFAULT '',
+             status TEXT NOT NULL,error_code TEXT NOT NULL DEFAULT '',requested_model TEXT NOT NULL DEFAULT '',
+             served_model TEXT NOT NULL DEFAULT '',kb_hash TEXT NOT NULL DEFAULT '',prompt_version TEXT NOT NULL DEFAULT '',
+             board_revision INTEGER,source_ids TEXT NOT NULL DEFAULT '[]',usage_json TEXT NOT NULL DEFAULT '{}',
+             latency_ms INTEGER,created_at TEXT NOT NULL,finished_at TEXT);
+            ''')
+            db.execute("INSERT OR IGNORE INTO ai_assignments SELECT participant_id,0,'legacy_no_ai',started_at FROM participants WHERE status!='withdrawn'")
+            db.execute('PRAGMA user_version=3')
     @contextmanager
     def connect(self):
         db=sqlite3.connect(self.path,timeout=30,isolation_level=None); db.row_factory=sqlite3.Row
@@ -87,10 +101,11 @@ class Store:
             db.execute('BEGIN IMMEDIATE')
             try: yield db; db.execute('COMMIT')
             except Exception: db.execute('ROLLBACK'); raise
-    def start(self,language='en',is_test=True,forced_order=None):
+    def start(self,language='en',is_test=True,forced_order=None,forced_ai=None):
         if language not in ('en','zh'): raise ValueError('Unknown language.')
         if forced_order is not None and not is_test: raise ValueError('Forced order is only allowed for test records.')
         if forced_order is not None and tuple(forced_order) not in ORDERS: raise ValueError('Invalid order.')
+        if forced_ai not in (None,0,1) or forced_ai is not None and not is_test: raise ValueError('Forced AI assignment is for preview only.')
         token=secrets.token_urlsafe(32); pid='P-'+secrets.token_hex(8); stamp=now()
         with self.transaction() as db:
             counts={r['order_code']:r['n'] for r in db.execute('SELECT a.order_code,COUNT(*) n FROM assignments a JOIN participants p USING(participant_id) WHERE p.is_test=? GROUP BY a.order_code',(int(is_test),))}
@@ -98,6 +113,10 @@ class Store:
             order=tuple(forced_order) if forced_order else secrets.choice(choices)
             db.execute('INSERT INTO participants VALUES(?,?,?,NULL,?,?,?,?,?,?,?)',(pid,digest(token),stamp,'in_progress',int(is_test),language,0,stamp,APP_VERSION,PROTOCOL_VERSION))
             db.execute('INSERT INTO assignments VALUES(?,?,?,?,?,?)',(pid,'>'.join(order),*order,stamp,'balanced-random-tie-v1' if forced_order is None else 'test-forced'))
+            counts={r['ai_group']:r['n'] for r in db.execute('SELECT ai_group,COUNT(*) n FROM ai_assignments t JOIN participants p USING(participant_id) JOIN assignments a USING(participant_id) WHERE p.is_test=? AND a.order_code=? AND t.method!=? GROUP BY ai_group',(int(is_test),'>'.join(order),'legacy_no_ai'))}
+            least=min(counts.get(0,0),counts.get(1,0))
+            group=forced_ai if forced_ai is not None else secrets.choice([v for v in (0,1) if counts.get(v,0)==least])
+            db.execute('INSERT INTO ai_assignments VALUES(?,?,?,?)',(pid,group,'test_forced' if forced_ai is not None else 'balanced_within_order_v1',stamp))
             for i,g in enumerate(order,1):
                 db.execute('INSERT INTO game_sessions VALUES(?,?,?,?,?,NULL,NULL)',(pid,g,i,GAMES[g]['stimulus_version'],GAMES[g]['rules_version']))
             db.execute('INSERT INTO events(participant_id,event_type,recorded_at,details) VALUES(?,?,?,?)',(pid,'start',stamp,json.dumps({'screening':'external_platform','test':is_test})))
@@ -112,6 +131,46 @@ class Store:
             row=db.execute('SELECT participant_id FROM participants WHERE resume_hash=?',(digest(token),)).fetchone()
             return self.participant(row[0]) if row else None
     def stage(self,p): return pages((p['first_game'],p['second_game']))[p['page_index']]
+    def ai_assignment(self,pid):
+        with self.connect() as db:
+            row=db.execute('SELECT * FROM ai_assignments WHERE participant_id=?',(pid,)).fetchone()
+            return dict(row) if row else None
+    def tutor_allowed(self,pid,game):
+        p=self.participant(pid);arm=self.ai_assignment(pid)
+        return bool(p and p['status']=='in_progress' and arm and arm['ai_group']==1 and self.stage(p) in ('learn:'+game,'play:'+game))
+    def tutor_history(self,pid,game):
+        with self.connect() as db:
+            return [dict(r) for r in db.execute("SELECT question,answer,source_ids,created_at,board_revision FROM tutor_requests WHERE participant_id=? AND game_id=? AND status='complete' ORDER BY created_at",(pid,game))]
+    def reserve_tutor(self,pid,game,question,request_id=None):
+        with self.transaction() as db:
+            p=db.execute('SELECT p.*,a.first_game,a.second_game FROM participants p JOIN assignments a USING(participant_id) WHERE participant_id=?',(pid,)).fetchone()
+            arm=db.execute('SELECT ai_group FROM ai_assignments WHERE participant_id=?',(pid,)).fetchone()
+            if not p or p['status']!='in_progress' or not arm or not arm[0] or self.stage(dict(p)) not in ('learn:'+game,'play:'+game):raise TutorError('unavailable')
+            stamp=now()
+            db.execute("UPDATE tutor_requests SET status='failed',error_code='abandoned',finished_at=? WHERE participant_id=? AND status='pending' AND (julianday(?) - julianday(created_at))*86400>120",(stamp,pid,stamp))
+            pending=db.execute("SELECT 1 FROM tutor_requests WHERE participant_id=? AND status='pending'",(pid,)).fetchone()
+            if pending:raise TutorError('busy')
+            if db.execute('SELECT COUNT(*) FROM tutor_requests WHERE participant_id=? AND game_id=?',(pid,game)).fetchone()[0]>=20:raise TutorError('quota')
+            last=db.execute('SELECT created_at FROM tutor_requests WHERE participant_id=? ORDER BY created_at DESC LIMIT 1',(pid,)).fetchone()
+            if last and seconds(last[0],stamp)<3:raise TutorError('cooldown')
+            rid=request_id or secrets.token_hex(16)
+            if not isinstance(rid,str) or len(rid)>100 or db.execute('SELECT 1 FROM tutor_requests WHERE request_id=?',(rid,)).fetchone():raise TutorError('duplicate')
+            stage=self.stage(dict(p))
+            db.execute('INSERT INTO tutor_requests(request_id,participant_id,game_id,stage,language,question,status,created_at) VALUES(?,?,?,?,?,?,?,?)',(rid,pid,game,stage,p['language'],question,'pending',stamp))
+            return dict(request_id=rid,stage=stage,language=p['language'])
+    def finish_tutor(self,rid,result,model,kb_hash,prompt_version,revision):
+        with self.transaction() as db:
+            row=db.execute('SELECT * FROM tutor_requests WHERE request_id=? AND status=?',(rid,'pending')).fetchone()
+            if not row:raise TutorError('unavailable')
+            p=db.execute('SELECT p.*,a.first_game,a.second_game FROM participants p JOIN assignments a USING(participant_id) WHERE participant_id=?',(row['participant_id'],)).fetchone()
+            if not p or p['status']!='in_progress' or self.stage(dict(p))!=row['stage']:raise TutorError('stage_changed')
+            if revision is not None:
+                board=db.execute('SELECT revision FROM play_states WHERE participant_id=? AND game_id=?',(row['participant_id'],row['game_id'])).fetchone()
+                if not board or board[0]!=revision:raise TutorError('board_changed')
+            db.execute("UPDATE tutor_requests SET answer=?,status='complete',requested_model=?,served_model=?,kb_hash=?,prompt_version=?,board_revision=?,source_ids=?,usage_json=?,latency_ms=?,finished_at=? WHERE request_id=?",(result['answer'],model,result['served_model'],kb_hash,prompt_version,revision,json.dumps(result['source_ids']),json.dumps(result['usage']),result['latency_ms'],now(),rid))
+    def fail_tutor(self,rid,code,model,kb_hash,prompt_version):
+        with self.transaction() as db:
+            db.execute("UPDATE tutor_requests SET status='failed',error_code=?,requested_model=?,kb_hash=?,prompt_version=?,finished_at=? WHERE request_id=? AND status='pending'",(code,model,kb_hash,prompt_version,now(),rid))
     def play_state(self,pid,game):
         with self.transaction() as db:
             row=db.execute('SELECT state_json FROM play_states WHERE participant_id=? AND game_id=?',(pid,game)).fetchone()

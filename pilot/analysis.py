@@ -71,7 +71,7 @@ def _merge(store,path,include_tests=False):
     ext["game_id"] = ext["game_id"].replace(FROM_LABEL)
     if not ext["game_id"].isin(LABELS).all(): raise ValueError("Unrecognised game label.")
     if ext.duplicated(['participant_id','game_id']).any(): raise ValueError('Duplicate participant/game rows in external CSV.')
-    allowed={'participant_id','game_id','culture_recognition','prior_exposure'}|{g+str(i) for g,items in SCALES.items() for i in items}
+    allowed={'participant_id','game_id','culture_recognition','prior_exposure','ai_group'}|{g+str(i) for g,items in SCALES.items() for i in items}
     unknown=set(ext.columns)-allowed
     if unknown: raise ValueError('Unexpected fields: use a de-identified game-level export containing only documented columns: '+', '.join(sorted(unknown)))
     for g,items in SCALES.items():
@@ -83,6 +83,15 @@ def _merge(store,path,include_tests=False):
             coded=pd.DataFrame({c:(8-ext[c] if c in REVERSED else ext[c]) for c in cols})
             ext[g+'_score']=coded.mean(axis=1).where(coded.notna().all(axis=1))
     site=frame(store,'game_sessions',include_tests,True)
+    arms=frame(store,'ai_assignments',include_tests)[['participant_id','ai_group','method']].rename(columns={'method':'ai_assignment_method'})
+    site=site.merge(arms,on='participant_id',how='left',validate='many_to_one')
+    if 'ai_group' in ext.columns:
+        ext['ai_group']=pd.to_numeric(ext['ai_group'],errors='raise')
+        if not ext['ai_group'].dropna().isin([0,1]).all():raise ValueError('ai_group must be 0, 1 or missing.')
+        check=ext.merge(arms[['participant_id','ai_group']],on='participant_id',how='left',suffixes=('_survey','_site'))
+        known=check.ai_group_survey.notna() & check.ai_group_site.notna()
+        if (check.loc[known,'ai_group_survey']!=check.loc[known,'ai_group_site']).any():raise ValueError('Survey AI group disagrees with the saved website assignment.')
+        ext=ext.drop(columns='ai_group')
     merged=site.merge(ext,on=['participant_id','game_id'],how='left',validate='one_to_one',indicator='external_match')
     return merged
 

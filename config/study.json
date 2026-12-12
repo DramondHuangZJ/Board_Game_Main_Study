@@ -15,5 +15,8 @@
   "external_screening_approved": false,
   "handoff_method": "participant_reported",
   "handoff_timing": "after_each_game",
-  "gameplay_approved": false
+  "gameplay_approved": false,
+  "ai_protocol_approved": false,
+  "ai_transfer_approved": false,
+  "ai_kb_approved": false
 }
