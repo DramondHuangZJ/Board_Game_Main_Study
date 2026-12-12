@@ -1,5 +1,5 @@
 """Read-only DeepSeek tutor: curated knowledge + redacted public board state."""
-import hashlib,json,re,time
+import hashlib,json,re,time,logging
 import requests
 from .content import ROOT,GAMES,text
 from .labels import public
@@ -118,9 +118,11 @@ def ask(store,pid,game,question,api_key,enabled=False,model=DEFAULT_MODEL,reques
   store.finish_tutor(record['request_id'],result,model,kb_hash,PROMPT_VERSION,state['revision'] if state else None)
   return result
  except TutorError as e:
+  logging.getLogger(__name__).warning('AI_COACH_FAILURE code=%s',str(e))
   store.fail_tutor(record['request_id'],str(e),model,kb_hash,PROMPT_VERSION)
   raise
 
  except (ValueError,KeyError,TypeError,OSError):
+  logging.getLogger(__name__).warning('AI_COACH_FAILURE code=context_unavailable')
   store.fail_tutor(record['request_id'],'context_unavailable',model,kb_hash,PROMPT_VERSION)
   raise TutorError('context_unavailable') from None

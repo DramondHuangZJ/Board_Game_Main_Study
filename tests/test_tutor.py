@@ -78,9 +78,11 @@ def test_success_logging_rate_limit_withdrawal_and_no_secret_in_payload(tmp_path
  store.withdraw(pid);assert not store.rows('tutor_requests',True) and not Store(store.path).ai_assignment(pid)
 
 @pytest.mark.parametrize('code,expected',[(401,'authentication'),(402,'balance'),(429,'rate_limit'),(503,'provider_error')])
-def test_provider_failures_are_sanitized_and_recorded(tmp_path,code,expected):
+def test_provider_failures_are_sanitized_and_recorded(tmp_path,caplog,code,expected):
  store,pid,game=setup(tmp_path)
  with pytest.raises(tutor.TutorError,match=expected):tutor.ask(store,pid,game,'help','test',True,post=lambda *a,**k:Reply(code=code))
+ assert 'AI_COACH_FAILURE code='+expected in caplog.text
+ assert 'SECRET_TEST_KEY' not in caplog.text
  assert store.rows('tutor_requests',True)[0]['error_code']==expected
  assert not store.tutor_history(pid,game)
 
