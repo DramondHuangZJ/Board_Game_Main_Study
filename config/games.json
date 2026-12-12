@@ -14,8 +14,8 @@
     ],
     "players": "2–4",
     "minutes": "45",
-    "source": "https://horribleguild.com/us/product/dragon-castle/",
-    "rules_url": "https://www.dropbox.com/scl/fi/obj1v4l91tdpu998cmwky/DC_Rulebook-EN_v02_Web.pdf?rlkey=9mz7tkbxgl9vyx4f9spbgmqnu&dl=0",
+
+
     "description": {
       "en": "Build a new realm using tiles taken from a declining central castle. The setting draws on Chinese-inspired imagery through Mahjong-like pieces, dragons, shrines and architecture. Choose matching pieces, arrange groups and develop a layered structure. Your decisions determine how your realm grows and scores.",
       "zh": "从逐渐衰落的中央城堡取走牌块，建造自己的新领地。游戏通过类似麻将的牌块、龙、神龛和建筑呈现受中国文化启发的意象。选择匹配的牌块，组合成组，发展多层结构。您的决策决定领地如何发展和得分。"
@@ -684,7 +684,7 @@
       "zh": "葡萄牙游戏"
     },
     "culture": {
-      "en": "Portuguese palace and azulejo tiles",
+      "en": "Portuguese palace and decorative tiles",
       "zh": "葡萄牙宫殿与阿祖莱若瓷砖"
     },
     "recognition": [
@@ -693,10 +693,10 @@
     ],
     "players": "2–4",
     "minutes": "30–45",
-    "source": "https://www.asmodee.co.uk/collections/azul",
-    "rules_url": "https://cdn.svc.asmodee.net/production-unboxnowcom/uploads/2022/04/en-azul-rules.pdf",
+
+
     "description": {
-      "en": "Decorate a palace wall using colored tiles selected from shared displays. The setting draws on Portuguese azulejo tilework and the Royal Palace of Évora. Choose pieces, prepare matching lines and develop a patterned wall. Your decisions determine how your design grows and scores.",
+      "en": "Decorate a palace wall using colored tiles selected from shared displays. The setting draws on Portuguese decorative tile tilework and the Royal Palace of Évora. Choose pieces, prepare matching lines and develop a patterned wall. Your decisions determine how your design grows and scores.",
       "zh": "从公共展示盘选择彩色瓷砖，装饰宫殿墙面。游戏背景源自葡萄牙阿祖莱若瓷砖艺术与埃武拉王宫。选择瓷砖，准备同色图案行，逐步拼出墙面图案。您的决策决定设计如何发展和得分。"
     },
     "objective": {

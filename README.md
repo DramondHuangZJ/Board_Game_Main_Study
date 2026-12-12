@@ -53,3 +53,7 @@ GitHub: https://github.com/DramondHuangZJ/Board_Game_Main_Study (private). Branc
 Community Cloud's local disk is not approved durable storage for real study data. Before recruitment, approve the protocol/stimuli, exact exposure/starting layout, computer policy, real survey URLs/returns, Chinese translation, ethics/contact/retention details, and persistent storage. See `docs/RESEARCH_DECISIONS.md`. Collection mode is intentionally blocked until these checks, including `gameplay_approved`, are configured.
 
 Participant presentation uses neutral labels and logo-free AI illustrations. Small image captions and branded source-figure panels are removed. See docs/NEUTRAL_PRESENTATION.md for retained internal IDs and source provenance.
+
+## REV-002 survey and export compatibility
+
+The public game_id is exactly `Chinese game` or `Portuguese game` in both languages. The order field uses the same English labels. Use these values in the survey export alongside participant_id. Earlier private database keys are accepted on import and normalised before duplicate checks. Existing SQLite data stay in place. The paired diagnostic mean_portuguese_minus_chinese compares two game packages. It does not estimate a causal effect of culture.

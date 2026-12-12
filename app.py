@@ -15,6 +15,7 @@ refresh_runtime()
 from pilot.content import GAMES,ROOT,APP_VERSION,text,pages,questionnaire_url,reload_materials
 from pilot.storage import Store,StaleStep
 from pilot import gameplay
+from pilot.labels import public
 from pilot.analysis import report,export_zip,frame
 from pilot.settings import STUDY,collection_blockers,reload_study,truth
 
@@ -82,7 +83,7 @@ def render_play(stage,gid,p):
     st.caption(tr('Target: at least 6 of your turns. The Portuguese game also requires one complete wall-tiling round. You may continue playing after reaching the target.','目标：至少完成您自己的6个回合；葡萄牙游戏还需完成至少一次铺墙结算。达到目标后仍可继续试玩。'))
     if gid=='dragon_castle':st.caption(tr('This short encounter does not play the countdown/final-round actions or optional Spirit/Dragon powers. Shrine height values are provisional until encounter review.','本简短体验不执行倒计时、最后一轮及可选灵体／龙卡能力；神龛按高度的价值在体验回顾中单列。'))
     else:st.caption(tr('Your displayed score is the current game score, not necessarily a complete retail-match result.','所示为当前分数，不一定是完整零售版对局的最终结果。'))
-    event=PLAY_COMPONENT(state=state,language=LANG,readonly=REVIEWING or state.get('ended',False),ivory='assets/chinese_tile_texture.png',square='assets/portuguese_tile_texture.png',key='board:'+gid,default=None)
+    event=PLAY_COMPONENT(state=public(state),language=LANG,readonly=REVIEWING or state.get('ended',False),ivory='assets/chinese_tile_texture.png',square='assets/portuguese_tile_texture.png',key='board:'+public(gid),default=None)
     if isinstance(event,dict) and event and not REVIEWING and st.session_state.get('last_board_event')!=event.get('event_id'):
         st.session_state.last_board_event=event.get('event_id')
         apply_play(gid,event.get('revision'),event.get('action',{}));st.rerun()
@@ -138,11 +139,11 @@ def admin():
     st.caption(r['label'])
     st.metric('Participants started',r['participants_started'])
     c1,c2=st.columns(2);c1.metric('Completed',r['status_counts'].get('completed',0));c2.metric('In progress',r['status_counts'].get('in_progress',0))
-    st.write('Status counts',r['status_counts']);st.write('Assigned orders',{k.replace('dragon_castle','Chinese game').replace('azul','Portuguese game'):v for k,v in r['order_counts'].items()})
+    st.write('Status counts',r['status_counts']);st.write('Assigned orders',r['order_counts'])
     if r['mean_completion_seconds'] is not None: st.metric('Mean elapsed minutes',round(r['mean_completion_seconds']/60,1))
     st.caption(r['timing_note'])
     for title,key in [('Comprehension by game','quiz_by_game'),('Comprehension by item','quiz_by_item'),('Missing task responses','missing'),('Paired task diagnostics','paired_diagnostics')]:
-        st.subheader(title);st.dataframe(pd.DataFrame(r[key]).replace({'azul':'Portuguese game','dragon_castle':'Chinese game'}),width='stretch')
+        st.subheader(title);st.dataframe(pd.DataFrame(r[key]),width='stretch')
     st.info(r['bounds_note']);st.info(r['external_note'])
     st.subheader('Exports')
     incomplete=st.checkbox('Include unfinished sessions in export',value=False)

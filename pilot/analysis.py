@@ -1,5 +1,6 @@
 """Descriptive task diagnostics and analysis-ready exports, never hypothesis tests."""
 import csv
+from .labels import public, public_frame, FROM_LABEL, LABELS
 import math
 import io
 import json
@@ -18,14 +19,17 @@ def frame(store,table,include_tests=False,completed_only=False):
 def csv_bytes(df): return df.to_csv(index=False,lineterminator='\n').encode('utf-8-sig')
 
 def paired_diagnostic(sessions,column,bound):
-    if sessions.empty: return dict(measure=column,n_pairs=0,mean_azul_minus_dragon=None,ci95_low=None,ci95_high=None,proposed_bound=bound)
+    if sessions.empty: return dict(measure=column,n_pairs=0,mean_portuguese_minus_chinese=None,ci95_low=None,ci95_high=None,proposed_bound=bound)
     wide=sessions.pivot(index='participant_id',columns='game_id',values=column)
     if not {'azul','dragon_castle'}.issubset(wide.columns): return paired_diagnostic(pd.DataFrame(),column,bound)
     dif=(wide.azul-wide.dragon_castle).dropna(); n=len(dif); mean=float(dif.mean()) if n else None
     margin=float(t.ppf(.975,n-1)*dif.std(ddof=1)/(n**.5)) if n>=2 else None
-    return dict(measure=column,n_pairs=n,mean_azul_minus_dragon=mean,ci95_low=mean-margin if margin is not None else None,ci95_high=mean+margin if margin is not None else None,proposed_bound=bound)
+    return dict(measure=column,n_pairs=n,mean_portuguese_minus_chinese=mean,ci95_low=mean-margin if margin is not None else None,ci95_high=mean+margin if margin is not None else None,proposed_bound=bound)
 
 def report(store,include_tests=False):
+    return public(_report(store,include_tests))
+
+def _report(store,include_tests):
     p=frame(store,'participants',include_tests); a=frame(store,'assignments',include_tests)
     g=frame(store,'game_sessions',include_tests,True); q=frame(store,'comprehension_responses',include_tests,True)
     statuses=p.status.value_counts().to_dict() if not p.empty else {}
@@ -51,16 +55,21 @@ def report(store,include_tests=False):
 def export_zip(store,include_tests=False,completed_only=True):
     out=io.BytesIO()
     with zipfile.ZipFile(out,'w',zipfile.ZIP_DEFLATED) as z:
-        for table in TABLES: z.writestr(table+'.csv',csv_bytes(frame(store,table,include_tests,completed_only)))
+        for table in TABLES: z.writestr(table+'.csv',csv_bytes(public_frame(frame(store,table,include_tests,completed_only))))
         z.writestr('manifest.json',json.dumps(dict(generated_at=datetime.now(timezone.utc).isoformat(),app_version=APP_VERSION,includes_tests=include_tests,completed_only=completed_only,join_keys=['participant_id','game_id'],excluded_fields=['resume_hash'],questionnaire_location='external platform',note='Do not use website completion as evidence of verified questionnaire completion.'),indent=2))
     return out.getvalue()
 
 SCALES={'CF':list(range(1,7)),'PN':list(range(1,4)),'PI':list(range(1,6)),'PCD':list(range(1,6)),'PQ':list(range(1,6)),'GC':list(range(1,5)),'VIS':[1],'THEME':[1],'PRICE':[1]}
 REVERSED={'CF3','CF4','CF5','CF6','PRICE1'}
 def merge_external(store,path,include_tests=False):
+    return public_frame(_merge(store,path,include_tests))
+
+def _merge(store,path,include_tests=False):
     """Join an external *game-level* CSV. Reject duplicates and invalid scale values."""
     ext=pd.read_csv(path,dtype={'participant_id':str,'game_id':str})
     if not {'participant_id','game_id'}.issubset(ext.columns): raise ValueError('External CSV requires participant_id and game_id.')
+    ext["game_id"] = ext["game_id"].replace(FROM_LABEL)
+    if not ext["game_id"].isin(LABELS).all(): raise ValueError("Unrecognised game label.")
     if ext.duplicated(['participant_id','game_id']).any(): raise ValueError('Duplicate participant/game rows in external CSV.')
     allowed={'participant_id','game_id','culture_recognition','prior_exposure'}|{g+str(i) for g,items in SCALES.items() for i in items}
     unknown=set(ext.columns)-allowed
@@ -79,7 +88,7 @@ def merge_external(store,path,include_tests=False):
 
 def external_report(store,path,include_tests=False):
     """Optional local diagnostics for external ratings; no survey UI is added."""
-    merged=merge_external(store,path,include_tests)
+    merged=_merge(store,path,include_tests)
     result={'label':'External stimulus-validation diagnostics; not final hypothesis tests','rows':len(merged),'unmatched_website_rows':int((merged.external_match!='both').sum()),'scales':{},'paired_diagnostics':[],'item_distributions':{},'recognition':[],'prior_exposure_counts':[]}
     for group,items in SCALES.items():
         score=group+'_score'
@@ -97,7 +106,7 @@ def external_report(store,path,include_tests=False):
     if 'prior_exposure' in merged.columns:
         result['prior_exposure_counts']=merged.groupby('game_id').prior_exposure.value_counts(dropna=False).rename('count').reset_index().to_dict('records')
     result['note']='Proposed ±0.5 seven-point rating bounds require approval. Confidence intervals describe paired differences; no automatic equivalence declaration, hypothesis test, item deletion or participant exclusion is performed. Culture-recognition codes must follow the documented mapping.'
-    return _finite_values(result)
+    return public(_finite_values(result))
 
 def _finite_values(value):
     if isinstance(value,dict): return {k:_finite_values(v) for k,v in value.items()}
