@@ -1,3 +1,11 @@
+# Hosted Streamlit check · 12 December 2026
+
+Deployed main-study URL: https://boardgamemainstudy-n3tz4qcnuzpyj5bm5zxcwh.streamlit.app/ . The Streamlit workspace lists Board_Game_Main_Study, branch main, entrypoint app.py. The app initially showed its inactivity sleep screen and was successfully woken in Chrome.
+
+A fresh Chinese AI preview loaded the rules and enabled the question form. Submitting a canned rule question returned the application's authentication warning, corresponding to HTTP 401 from DeepSeek. The configured cloud credential is not being accepted; successful hosted AI responses are not claimed. No secret editor or API key value was inspected. The earlier local live checks below succeeded with the local configuration.
+
+An English control preview loaded product and rule pages without the AI coach. Its Portuguese-game play page loaded the interactive factories, pattern/floor controls and Confirm button, without the AI coach or an application exception. No gameplay moves or external questionnaires were submitted in this hosted check. Both sessions are preview/test records. Correcting the cloud credential and repeating the hosted AI request remain necessary.
+
 # Live DeepSeek connection · 12 December 2026
 
 After the researcher configured the private local TOML file, the real `deepseek-flash` API returned an English explanation distinguishing exact matching from same-type consolidation. The response passed source-ID/format checks and was manually checked against the supplied rules.

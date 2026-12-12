@@ -48,9 +48,9 @@ npm test
 
 The server checks require a local server and create test-only sessions. verify_local.py plays both games through their targets in both languages, checks texture delivery, Previous/Return, completion and resume. verify_tutor_local.py checks AI/control access without calling DeepSeek. A desktop Chrome check also confirmed the AI panel and missing-key state; no live provider response has been verified.
 
-## Deploy later
+## Streamlit deployment
 
-GitHub: https://github.com/DramondHuangZJ/Board_Game_Main_Study (public). Branch `main`; file `app.py`; Python 3.12. Full entrypoint URL: https://github.com/DramondHuangZJ/Board_Game_Main_Study/blob/main/app.py . Deploy from this public repository; keep the API key in Streamlit Secrets. Use `PILOT_MODE="preview"`; set `PILOT_PUBLIC_URL` to the eventual deployment URL. No deployment is claimed; the user requested local testing and will deploy later.
+GitHub: https://github.com/DramondHuangZJ/Board_Game_Main_Study (public). Branch `main`; file `app.py`; Python 3.12. Full entrypoint URL: https://github.com/DramondHuangZJ/Board_Game_Main_Study/blob/main/app.py . Deploy from this public repository; keep the API key in Streamlit Secrets. Use `PILOT_MODE="preview"`; set `PILOT_PUBLIC_URL` to the eventual deployment URL. The main app is now deployed at https://boardgamemainstudy-n3tz4qcnuzpyj5bm5zxcwh.streamlit.app/ . Hosted English/Chinese pages and the control-group board were checked. The hosted AI request currently returns an authentication warning; the cloud DeepSeek key must be corrected before hosted chat can be verified. Earlier local live API/chat checks passed. See docs/VERIFICATION.md.
 
 Community Cloud's local disk is not approved durable storage for real study data. Before recruitment, approve the protocol/stimuli, exact exposure/starting layout, computer policy, real survey URLs/returns, Chinese translation, ethics/contact/retention details, and persistent storage. See `docs/RESEARCH_DECISIONS.md`. Collection mode is intentionally blocked until these checks, including gameplay and AI protocol/transfer/knowledge approvals, are configured.
 
