@@ -1,3 +1,11 @@
+# Board click fix and cloud AI recovery · 12 December 2026
+
+The researcher updated the cloud secret. A real question submitted on the deployed Portuguese-game play page returned a Chinese explanation with PT-R2, PT-W1 and PT-T1 references and board revision 0. This confirms hosted DeepSeek authentication and one grounded reply; it is not the full teaching-quality evaluation.
+
+The reported unresponsive board was reproduced in Chrome: click targets were repeatedly detached during interaction. The custom component measured the iframe document's scroll height plus padding, which can grow with the iframe viewport; every parent render also rebuilt all controls. The fix measures only the content root, sends height changes only when needed and ignores identical parent render messages. A server render ID lets rejected moves recover even if the game revision stays unchanged. A new widget key refreshes existing board instances. Pattern rows accept clicks across their full area and keyboard Enter/Space; selected source/color/count/destination and next steps are shown explicitly, with Clear selection.
+
+37 Python tests and eight component DOM tests pass. New tests cover parent-height feedback, stable nodes under repeated renders, full-row/keyboard feedback, readonly rows and retry after a rejected move. A real local Chrome session selected a factory color, selected the full fifth pattern row and confirmed a persisted move: human turns advanced from 0 to 1, the computer responded and no browser error was logged. Hosted verification of the updated board follows the code push.
+
 # Hosted Streamlit check · 12 December 2026
 
 Deployed main-study URL: https://boardgamemainstudy-n3tz4qcnuzpyj5bm5zxcwh.streamlit.app/ . The Streamlit workspace lists Board_Game_Main_Study, branch main, entrypoint app.py. The app initially showed its inactivity sleep screen and was successfully woken in Chrome.

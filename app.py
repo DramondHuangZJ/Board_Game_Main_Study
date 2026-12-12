@@ -91,7 +91,9 @@ def render_play(stage,gid,p):
     st.caption(tr('Target: at least 6 of your turns. The Portuguese game also requires one complete wall-tiling round. You may continue playing after reaching the target.','目标：至少完成您自己的6个回合；葡萄牙游戏还需完成至少一次铺墙结算。达到目标后仍可继续试玩。'))
     if gid=='dragon_castle':st.caption(tr('This short encounter does not play the countdown/final-round actions or optional Spirit/Dragon powers. Shrine height values are provisional until encounter review.','本简短体验不执行倒计时、最后一轮及可选灵体／龙卡能力；神龛按高度的价值在体验回顾中单列。'))
     else:st.caption(tr('Your displayed score is the current game score, not necessarily a complete retail-match result.','所示为当前分数，不一定是完整零售版对局的最终结果。'))
-    event=PLAY_COMPONENT(state=public(state),language=LANG,readonly=REVIEWING or state.get('ended',False),ivory='assets/chinese_tile_texture.png',square='assets/portuguese_tile_texture.png',key='board:'+public(gid),default=None)
+    # New script runs acknowledge failed submissions even when the board revision stays the same.
+    st.session_state.board_render_id=st.session_state.get('board_render_id',0)+1
+    event=PLAY_COMPONENT(render_id=st.session_state.board_render_id,state=public(state),language=LANG,readonly=REVIEWING or state.get('ended',False),ivory='assets/chinese_tile_texture.png',square='assets/portuguese_tile_texture.png',key='board:2:'+public(gid),default=None)
     if isinstance(event,dict) and event and not REVIEWING and st.session_state.get('last_board_event')!=event.get('event_id'):
         st.session_state.last_board_event=event.get('event_id')
         apply_play(gid,event.get('revision'),event.get('action',{}));st.rerun()
