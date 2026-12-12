@@ -4,7 +4,7 @@ The updated board was verified on the public Streamlit URL in the affected previ
 
 The updated cloud secret produced a real Chinese rule reply with sources and board revision 0. A later follow-up exposed a separate format issue: replaying earlier assistant answers as plain text led to non-JSON model responses, which strict validation correctly rejected. This was reproduced in a controlled live API call. Follow-up history now uses the same JSON contract as new replies; previously cited sources stay in context. Public-board summaries also include explicit row capacities/counts/completion and wall-tiling readiness to reduce ambiguity. The prompt version is teaching-2. Failure messages distinguish connection, format, source, and service problems; server diagnostics record only internal error codes, with no key or chat text.
 
-39 Python tests and eight component DOM tests pass. Hosted follow-up response verification is performed after this code push. These checks do not replace a full bilingual teaching-quality review.
+39 Python tests and eight component DOM tests pass. The repaired hosted follow-up succeeded: after the confirmed move, the coach identified one blue tile in a full first pattern line and correctly explained that wall tiling must wait until the shared supply is empty. The displayed reply cited PT-W4 and PT-R3 and was saved against board revision 1. A final prompt refinement (teaching-3) asks for plain language instead of internal board-field names. These checks do not replace a full bilingual teaching-quality review.
 
 # Board click fix and cloud AI recovery · 12 December 2026
 
