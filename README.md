@@ -46,7 +46,7 @@ npm test
 .venv/bin/python research/verify_tutor_local.py
 ```
 
-The server checks require a local server and create test-only sessions. verify_local.py plays both games through their targets in both languages, checks texture delivery, Previous/Return, completion and resume. verify_tutor_local.py checks AI/control access without calling DeepSeek. A desktop Chrome check also confirmed the AI panel and missing-key state; no live provider response has been verified.
+The server checks require a local server and create test-only sessions. verify_local.py plays both games through their targets in both languages, checks texture delivery, Previous/Return, completion and resume. verify_tutor_local.py checks AI/control access without calling DeepSeek. Desktop Chrome checks confirmed real cloud AI rule replies and a confirmed board move. Follow-up handling and broader teaching quality are documented in docs/VERIFICATION.md.
 
 ## Streamlit deployment
 

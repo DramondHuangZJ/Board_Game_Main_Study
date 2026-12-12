@@ -186,3 +186,23 @@ def test_malformed_provider_json_never_crashes_ui(bad):
   status_code=200
   def json(self):return {'choices':[{'finish_reason':'stop','message':{'content':json.dumps(bad)}}]}
  with pytest.raises(tutor.TutorError,match='invalid_response'):tutor.completion('test',{'model':'test'},post=lambda *a,**k:BadReply())
+
+
+def test_followup_history_keeps_json_contract_and_prior_sources():
+ for lang in ['en','zh']:
+  history=[dict(question='Can I take one tile?',answer='Take all of the chosen color (PT-W1).',source_ids='["PT-W1","UNKNOWN"]')]
+  p,chunks=tutor.build_request('azul',lang,'When do I tile the wall? 何时铺墙？',gameplay.new_game('azul',1),history)
+  assistant=next(m for m in p['messages'] if m['role']=='assistant');saved=json.loads(assistant['content'])
+  assert saved=={'answer':history[0]['answer'],'source_ids':['PT-W1']}
+  assert 'PT-W1' in {c['id'] for c in chunks}
+  assert 'follow-ups' in p['messages'][0]['content']
+  assert len({c['id'] for c in chunks})==len(chunks)
+
+
+def test_snapshot_explains_pattern_capacity_completion_and_scoring_phase():
+ state=gameplay.new_game('azul',45);state['players'][0]['pattern'][0]=[0]
+ snap=tutor.snapshot(state)
+ assert snap['your_pattern_lines'][0]==dict(row=1,capacity=1,tile_count=1,color=0,complete=True)
+ assert snap['your_pattern_lines'][1]['complete'] is False and snap['wall_tiling_ready'] is False
+ state['factories']=[[] for _ in range(5)];state['center']=[]
+ assert tutor.snapshot(state)['wall_tiling_ready'] is True

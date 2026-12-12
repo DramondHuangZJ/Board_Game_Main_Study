@@ -1,3 +1,11 @@
+# Hosted click verification and coach follow-ups · 12 December 2026
+
+The updated board was verified on the public Streamlit URL in the affected preview session. The previously unresponsive Factory 2 blue tile registered a selection, clicking the complete first pattern-row area showed its selected state, and Confirm advanced the persisted human turn from 0 to 1 with a computer response and no browser errors. Reloading preserved turn 1. No cloud reboot was needed for this code deployment.
+
+The updated cloud secret produced a real Chinese rule reply with sources and board revision 0. A later follow-up exposed a separate format issue: replaying earlier assistant answers as plain text led to non-JSON model responses, which strict validation correctly rejected. This was reproduced in a controlled live API call. Follow-up history now uses the same JSON contract as new replies; previously cited sources stay in context. Public-board summaries also include explicit row capacities/counts/completion and wall-tiling readiness to reduce ambiguity. The prompt version is teaching-2. Failure messages distinguish connection, format, source, and service problems; server diagnostics record only internal error codes, with no key or chat text.
+
+39 Python tests and eight component DOM tests pass. Hosted follow-up response verification is performed after this code push. These checks do not replace a full bilingual teaching-quality review.
+
 # Board click fix and cloud AI recovery · 12 December 2026
 
 The researcher updated the cloud secret. A real question submitted on the deployed Portuguese-game play page returned a Chinese explanation with PT-R2, PT-W1 and PT-T1 references and board revision 0. This confirms hosted DeepSeek authentication and one grounded reply; it is not the full teaching-quality evaluation.

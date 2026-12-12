@@ -31,7 +31,7 @@ No fine-tuning or vector database is needed for this small corpus. Each request 
 1. Study-specific encounter limits, which override the full-game lesson where they differ.
 2. Bilingual rule and closing sections from `config/games.json`, with stable source IDs and rule-page references. Comprehension questions and answer keys are not sent.
 3. Two relevant strategy notes from `knowledge/strategy.json` and two relevant worked explanations, selected using English words/Chinese character pairs. All core rule sections are included, so retrieval cannot omit a central rule. Strategy notes are explicitly optional heuristics.
-4. During play, a structured summary of visible board contents, scores and selected legal-option lists, plus up to four prior exchanges for the same game. During rules learning no board is claimed.
+4. During play, a structured summary of visible board contents, scores and selected legal-option lists, plus up to four prior exchanges for the same game, replayed in the response JSON format with their cited documents retained. Portuguese-game summaries explicitly state pattern-row capacities, counts, completion and wall-tiling readiness. During rules learning no board is claimed.
 
 There is no live web search, rulebook upload, screenshot interpretation, tool execution or automatic move. The summary omits the seed, hidden bag/discard data, covered castle symbols, website identifiers and resume capability. Free-text questions/history are sent verbatim and can still contain information entered by the participant; the interface asks them not to enter personal information. Responses are displayed as plain text. Source IDs must belong to the supplied knowledge. A valid source ID is not proof that every sentence is correct; actual answer quality still needs evaluation.
 
@@ -61,4 +61,4 @@ Collection stays blocked pending the existing study approvals plus `ai_protocol_
 
 ## Verification boundary
 
-Mock API tests exercise bilingual chat, access controls, sanitized failures, source validation, concurrent requests, assignment/resume and local deletion. They cannot establish actual DeepSeek connectivity, response accuracy, latency, cost or policy compliance. A real key and live evaluation are still required. The main-study app is locally tested; no hosted deployment is claimed.
+Mock API tests exercise bilingual chat, access controls, sanitized failures, source validation, concurrent requests, assignment/resume and local deletion. They cannot establish actual DeepSeek connectivity, response accuracy, latency, cost or policy compliance. The researcher configured the key and live local/cloud rule replies have been tested. The app is deployed at https://boardgamemainstudy-n3tz4qcnuzpyj5bm5zxcwh.streamlit.app/ . Full bilingual teaching-quality evaluation remains required; see VERIFICATION.md for the latest scope and results.
