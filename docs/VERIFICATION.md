@@ -1,3 +1,11 @@
+# Live DeepSeek connection · 12 December 2026
+
+After the researcher configured the private local TOML file, the real `deepseek-flash` API returned an English explanation distinguishing exact matching from same-type consolidation. The response passed source-ID/format checks and was manually checked against the supplied rules.
+
+A fresh Chinese AI preview was then exercised in Chrome. Submitting a question through the website about taking only one of three blue tiles returned a real Chinese response explaining mandatory all-of-one-color collection, single-pattern-line placement and overflow. The interface displayed references PT-R2, PT-W1, PT-R3 and PT-T1. The key was not printed, exported or committed. The local app remains at http://127.0.0.1:8503.
+
+These are two successful smoke checks, not completion of the 16-case live evaluation, validation of arbitrary board advice, or a hosted deployment. Earlier missing-key results below describe the initial implementation check before configuration.
+
 # DeepSeek coach · 12 December 2026
 
 Main-study app version `main-0.3.0-ai-tutor`, protocol `main-ai-access-1`. The pilot repository is unchanged. The main app runs locally at http://127.0.0.1:8503; no hosted deployment is claimed.
